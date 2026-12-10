@@ -83,6 +83,8 @@
     .dnt-footer-mark img {
       width: 100%;
       height: 100%;
+      max-width: 44px;
+      max-height: 44px;
       object-fit: contain;
       display: block;
     }
