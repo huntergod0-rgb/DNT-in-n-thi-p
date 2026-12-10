@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Đăng nhập & Đăng ký tài khoản DNT - Thiết kế và đặt in thiệp" />
+    <title>Đăng nhập - DNT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .topbar .brand-mark {
+        width: 44px;
+        height: 44px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+      }
+
+      .auth-slogan {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+        text-align: center;
+      }
+
+      .auth-page {
+        min-height: calc(100vh - 78px);
+        display: grid;
+        place-items: center;
+        padding: 40px 16px;
+        background: var(--cream);
+      }
+
+      .auth-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 32px 28px;
+        box-shadow: 0 12px 32px rgba(73, 54, 59, 0.06);
+      }
+
+      .auth-header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .auth-header h1 {
+        margin: 0 0 8px;
+        font-family: "Playfair Display", serif;
+        font-size: 30px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .auth-header p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 22px;
+        background: var(--cream);
+      }
+
+      .auth-tab {
+        padding: 11px 12px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .auth-tab.active {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .auth-form {
+        display: grid;
+        gap: 14px;
+      }
+
+      .auth-form[hidden] {
+        display: none;
+      }
+
+      .auth-field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .auth-field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .auth-field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .auth-field input:focus {
+        outline: none;
+        border-color: var(--sage);
+      }
+
+      .auth-submit {
+        width: 100%;
+        min-height: 46px;
+        margin-top: 4px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .auth-submit:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .auth-divider::before,
+      .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+
+      .auth-google-btn {
+        width: 100%;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .auth-google-btn:hover {
+        border-color: var(--sage);
+        background: var(--cream);
+      }
+
+      .auth-status {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        line-height: 1.5;
+        display: none;
+      }
+
+      .auth-status.show {
+        display: block;
+      }
+
+      .auth-status.error {
+        background: #fdf0f1;
+        border: 1px solid #e7b9bf;
+        color: #8c2d3a;
+      }
+
+      .auth-status.success {
+        background: #eff7f1;
+        border: 1px solid #b9dfc2;
+        color: #245c34;
+      }
+
+      .auth-status.info {
+        background: #f8f5ef;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+
+      .auth-back {
+        display: inline-block;
+        margin-top: 18px;
+        font-size: 13px;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .auth-back:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="DNT - Trang chủ">
+        <span class="brand-mark">DNT</span>
+      </a>
+      <p class="auth-slogan">Thiết kế và đặt in thiệp cho ngày đặc biệt</p>
+      <div class="header-actions">
+        <a class="text-button" href="index.html">Quay lại trang chủ</a>
+      </div>
+    </header>
+
+    <main class="auth-page">
+      <section class="auth-card" aria-label="Khung đăng nhập và đăng ký">
+        <div class="auth-header">
+          <h1>Tài khoản DNT</h1>
+          <p>Đăng nhập hoặc tạo tài khoản để lưu thiết kế và đặt in thiệp</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
+          <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <form class="auth-form" id="loginForm">
+          <div class="auth-field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="example@gmail.com" required />
+          </div>
+          <div class="auth-field">
+            <label for="loginPassword">Mật khẩu</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+          </div>
+          <button type="submit" class="auth-submit" id="loginSubmit">Đăng nhập</button>
+        </form>
+
+        <form class="auth-form" id="registerForm" hidden>
+          <div class="auth-field">
+            <label for="registerName">Họ và tên</label>
+            <input id="registerName" name="name" type="text" autocomplete="name" placeholder="Nguyễn Văn A" required />
+          </div>
+          <div class="auth-field">
+            <label for="registerEmail">Email</label>
+            <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="example@gmail.com" required />
+          </div>
+          <div class="auth-field">
+            <label for="registerPhone">Số điện thoại</label>
+            <input id="registerPhone" name="phone" type="tel" autocomplete="tel" placeholder="09xxxxxxxx" pattern="0[0-9]{9,10}" required />
+          </div>
+          <div class="auth-field">
+            <label for="registerAddress">Địa chỉ nhận hàng</label>
+            <input id="registerAddress" name="address" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required />
+          </div>
+          <div class="auth-field">
+            <label for="registerPassword">Mật khẩu</label>
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Ít nhất 8 ký tự" required />
+          </div>
+          <div class="auth-field">
+            <label for="registerConfirm">Xác nhận mật khẩu</label>
+            <input id="registerConfirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu" required />
+          </div>
+          <button type="submit" class="auth-submit" id="registerSubmit">Đăng ký tài khoản</button>
+        </form>
+
+        <div class="auth-divider">hoặc</div>
+
+        <button type="button" class="auth-google-btn" id="googleLoginBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
+          </svg>
+          Đăng nhập thông qua Google
+        </button>
+
+        <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+
+        <div style="text-align: center;">
+          <a class="auth-back" href="index.html">← Quay lại trang chủ DNT</a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const tabLogin = document.getElementById("tabLogin");
+        const tabRegister = document.getElementById("tabRegister");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+        const googleLoginBtn = document.getElementById("googleLoginBtn");
+        const authStatus = document.getElementById("authStatus");
+        const registerPhoneInput = document.getElementById("registerPhone");
+
+        function showStatus(message, type) {
+          authStatus.textContent = message;
+          authStatus.className = "auth-status show " + type;
+        }
+
+        function clearStatus() {
+          authStatus.textContent = "";
+          authStatus.className = "auth-status";
+        }
+
+        function switchTab(mode) {
+          const isLogin = mode === "login";
+          tabLogin.classList.toggle("active", isLogin);
+          tabRegister.classList.toggle("active", !isLogin);
+          tabLogin.setAttribute("aria-selected", String(isLogin));
+          tabRegister.setAttribute("aria-selected", String(!isLogin));
+          loginForm.hidden = !isLogin;
+          registerForm.hidden = isLogin;
+          clearStatus();
+        }
+
+        tabLogin.addEventListener("click", () => switchTab("login"));
+        tabRegister.addEventListener("click", () => switchTab("register"));
+
+        loginForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          clearStatus();
+          const email = document.getElementById("loginEmail").value.trim();
+          const password = document.getElementById("loginPassword").value;
+
+          try {
+            const response = await fetch("/api/auth/login", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, password })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              showStatus(data.error || "Email hoặc mật khẩu không đúng.", "error");
+              return;
+            }
+            showStatus("Đăng nhập thành công! Đang chuyển về trang chủ...", "success");
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 800);
+          } catch (error) {
+            showStatus("Không thể kết nối máy chủ. Hãy kiểm tra server Node.js.", "error");
+          }
+        });
+
+        registerForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          clearStatus();
+          const name = document.getElementById("registerName").value.trim();
+          const email = document.getElementById("registerEmail").value.trim();
+          const phone = registerPhoneInput.value.trim();
+          const address = document.getElementById("registerAddress").value.trim();
+          const password = document.getElementById("registerPassword").value;
+          const confirmPassword = document.getElementById("registerConfirm").value;
+
+          if (password !== confirmPassword) {
+            showStatus("Mật khẩu xác nhận không khớp.", "error");
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/auth/register", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, email, phone, address, password })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              showStatus(data.error || "Đăng ký không thành công.", "error");
+              return;
+            }
+            showStatus("Đăng ký thành công! Đang chuyển về trang chủ...", "success");
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 800);
+          } catch (error) {
+            showStatus("Không thể kết nối máy chủ. Hãy kiểm tra server Node.js.", "error");
+          }
+        });
+
+        googleLoginBtn.addEventListener("click", () => {
+          showStatus(
+            "Đăng nhập thông qua Google hiện là nút chờ (placeholder). Cần cấu hình Google OAuth credentials và callback ở backend để sử dụng.",
+            "info"
+          );
+        });
+      })();
+    </script>
+  </body>
+</html>

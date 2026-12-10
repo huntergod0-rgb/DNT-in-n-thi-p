@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DNT - Thiết kế và đặt in thiệp cho ngày đặc biệt" />
+    <title>DNT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="loading-screen" id="loadingScreen" aria-hidden="true">
+      <div class="loading-mark">DNT</div>
+      <div class="loading-name">DNT</div>
+      <div class="loading-line"><span></span></div>
+    </div>
+
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#home" aria-label="DNT">
+        <span class="brand-mark">DNT</span>
+      </a>
+      <nav class="nav" id="mainNav" aria-label="Điều hướng chính">
+        <a href="#home">Trang chủ</a>
+        <a href="#designer">Tạo thiệp</a>
+        <a href="#collections">Mẫu thiệp</a>
+        <a href="#saved">Thiệp đã lưu</a>
+        <a href="#cart">Giỏ hàng</a>
+        <a href="#checkout">Thanh toán</a>
+        <a href="#guide">Hướng dẫn</a>
+        <button type="button" class="nav-chat" id="navChatButton">Chatbox</button>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button menu-button" type="button" id="menuButton" aria-label="Mở menu" aria-expanded="false">☰</button>
+        <button class="icon-button" type="button" id="savedButton" aria-label="Thiệp đã lưu">♡</button>
+        <a class="cart-button" href="dangnhap.html" id="accountNavLink">Đăng nhập</a>
+        <a class="cart-button" href="dangnhap.html" id="registerNavLink">Đăng ký</a>
+        <button class="cart-button" type="button" id="cartButton" hidden>Giỏ hàng <span id="cartCount">0</span></button>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <dialog class="auth-dialog" id="authDialog" aria-labelledby="authDialogTitle">
+      <button class="auth-dialog-close" type="button" id="authDialogClose" aria-label="Đóng đăng nhập">×</button>
+      <div id="authDialogContent"></div>
+    </dialog>
+
+    <button class="chat-fab" id="chatFab" type="button" aria-label="Mở tư vấn">
+      <span>💬</span>
+    </button>
+    <aside class="chatbox" id="chatbox" aria-label="Hộp tư vấn">
+      <div class="chat-head">
+        <div><strong>Chat cùng trợ lý</strong><small>Save Your Day · Trợ lý tự động</small></div>
+        <button type="button" id="chatClose" aria-label="Đóng">×</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-message bot">Xin chào! Mình là trợ lý của Save Your Day, bạn cần mình hỗ trợ gì hôm nay?</div>
+        <div class="chat-quick-actions">
+          <button type="button" data-chat-suggestion="Hướng dẫn thiết kế">Hướng dẫn thiết kế</button>
+          <button type="button" data-chat-suggestion="Theo dõi đơn hàng">Theo dõi đơn hàng</button>
+          <button type="button" data-chat-suggestion="Câu hỏi khác">Câu hỏi khác</button>
+        </div>
+      </div>
+      <form class="chat-input" id="chatForm">
+        <input id="chatText" placeholder="Nhập tin nhắn..." autocomplete="off" />
+        <button type="submit" aria-label="Gửi">→</button>
+      </form>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
