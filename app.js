@@ -190,27 +190,32 @@ function updateHeader() {
   const accountLink = document.querySelector("#accountNavLink");
   const registerLink = document.querySelector("#registerNavLink");
   const cartButton = document.querySelector("#cartButton");
+  const profileAvatarLink = document.querySelector("#profileAvatarLink");
   if (accountLink) {
     accountLink.hidden = Boolean(currentUser);
   }
   if (registerLink) registerLink.hidden = Boolean(currentUser);
   if (cartButton) cartButton.hidden = !currentUser;
+  if (profileAvatarLink) profileAvatarLink.hidden = !currentUser;
   document.querySelectorAll("#mainNav a").forEach((link) => {
     link.classList.toggle("active", link.getAttribute("href") === "#" + routeName());
   });
 }
 
 function footerPage() {
-  return `<footer class="site-footer"><a class="brand" href="#home"><span class="brand-mark">DNT</span><span>DNT</span></a><p>Dễ dàng · nhanh chóng · theo phong cách của bạn</p><nav aria-label="Điều hướng cuối trang"><a href="#home">Trang chủ</a><a href="#designer">Tạo thiệp</a><a href="#collections">Mẫu thiệp</a><a href="#saved">Thiệp đã lưu</a><a href="#cart">Giỏ hàng</a><a href="#checkout">Thanh toán</a><a href="#guide">Hướng dẫn</a></nav><small>© DNT</small></footer>`;
+  return "";
 }
 
 function homePage() {
   return `
-    <section class="hero">
+    <section class="hero hero-figma">
+      <img class="hero-figma-bg" src="assets/figma/hero-bg.png" alt="" aria-hidden="true" />
+      <img class="hero-figma-flower-top" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <img class="hero-figma-flower-left" src="assets/figma/flower-left.png" alt="" aria-hidden="true" />
       <div class="hero-copy">
-        <p class="eyebrow">SAVE YOUR DAY</p>
-        <h1>Chọn thiệp <em>cho ngày đặc biệt</em></h1>
-        <p class="hero-text">Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn.</p>
+        <p class="eyebrow">DNT · THIẾT KẾ &amp; IN ẤN THIỆP</p>
+        <h1>Your Story, <em>Your Invitation</em></h1>
+        <p class="hero-text">Lưu giữ khoảnh khắc qua từng tấm thiệp. Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn.</p>
         <div class="hero-actions">
           <a class="primary-button" href="#designer">Bắt đầu thiết kế</a>
           <a class="text-button" href="#collections">Xem mẫu thiệp <span>→</span></a>
@@ -222,13 +227,8 @@ function homePage() {
           <a href="#collections" data-occasion="opening">Khai trương</a>
         </div>
       </div>
-      <div class="hero-art" aria-label="Mẫu thiệp cưới">
-        <div class="hero-circle"></div>
-        <div class="invite-card hero-card-back"><span>Save</span><small>YOUR DAY</small></div>
-        <div class="invite-card hero-card-front">
-          <small>THIỆP MỜI</small><strong>Minh <i>&</i> An</strong>
-          <span>Trân trọng kính mời</span><b>12 · 12 · 2026</b>
-        </div>
+      <div class="hero-art hero-figma-art" aria-label="Mẫu thiệp cưới">
+        <img class="hero-figma-card" src="assets/figma/hero-card.png" alt="Mẫu thiệp cưới DNT" />
       </div>
     </section>
     <section class="catalog-section" id="collections">

@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Hồ sơ khách hàng DNT - Thông tin cá nhân, yêu thích và đơn hàng" />
+    <title>Hồ sơ khách hàng - DNT</title>
+    <link rel="icon" type="image/png" href="logo-dnt.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .profile-shell {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .profile-sidebar {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 20px 16px;
+      }
+
+      .profile-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 14px;
+      }
+
+      .profile-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--cream);
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        font-weight: 700;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+
+      .profile-user-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 0 4px;
+        word-break: break-word;
+      }
+
+      .profile-user-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .profile-nav {
+        display: grid;
+        gap: 4px;
+      }
+
+      .profile-nav button {
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .profile-nav button:hover {
+        background: var(--cream);
+      }
+
+      .profile-nav button.active {
+        background: var(--cream);
+        color: var(--sage);
+        font-weight: 700;
+      }
+
+      .profile-main {
+        display: grid;
+        gap: 16px;
+      }
+
+      .profile-card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 24px;
+      }
+
+      .profile-card h2 {
+        margin: 0 0 6px;
+        font-family: "Playfair Display", serif;
+        font-size: 24px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .profile-card-desc {
+        margin: 0 0 20px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .profile-form {
+        display: grid;
+        gap: 14px;
+        max-width: 560px;
+      }
+
+      .profile-field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .profile-field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .profile-field input {
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .profile-field input[readonly] {
+        background: var(--cream);
+        color: var(--muted);
+      }
+
+      .profile-btn {
+        width: fit-content;
+        min-height: 42px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .profile-btn-outline {
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .profile-btn-outline:hover {
+        border-color: var(--sage);
+        background: var(--cream);
+      }
+
+      .order-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .order-tab {
+        flex: 1;
+        min-width: 110px;
+        padding: 13px 10px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .order-tab.active {
+        color: var(--sage);
+        border-bottom-color: var(--sage);
+        font-weight: 700;
+      }
+
+      .order-search {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      .order-item-card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .order-item-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+
+      .order-progress {
+        color: var(--sage);
+        font-weight: 700;
+      }
+
+      .order-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+        font-size: 13px;
+        background: var(--cream);
+        padding: 12px;
+        border-radius: 4px;
+      }
+
+      .order-note-box {
+        font-size: 13px;
+        padding: 10px 12px;
+        border-left: 3px solid var(--sage);
+        background: #fdf9fa;
+        color: var(--ink);
+      }
+
+      .order-total-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .order-total-price {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--sage);
+      }
+
+      .fav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 14px;
+      }
+
+      .fav-card {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 14px;
+        background: var(--cream);
+        display: grid;
+        gap: 8px;
+      }
+
+      .profile-status {
+        padding: 10px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        display: none;
+      }
+
+      .profile-status.show {
+        display: block;
+      }
+
+      .profile-status.info {
+        background: #f8f5ef;
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+
+      .profile-status.error {
+        background: #fdf0f1;
+        border: 1px solid #e7b9bf;
+        color: #8c2d3a;
+      }
+
+      .profile-status.success {
+        background: #eff7f1;
+        border: 1px solid #b9dfc2;
+        color: #245c34;
+      }
+
+      @media (max-width: 768px) {
+        .profile-shell {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="DNT - Trang chủ">
+        <span class="brand-mark"><img src="logo-dnt.png" alt="DNT" /></span>
+        <span>DNT</span>
+      </a>
+      <nav class="nav" aria-label="Điều hướng">
+        <a href="index.html">Trang chủ</a>
+        <a href="index.html#designer">Tạo thiệp</a>
+        <a href="index.html#collections">Mẫu thiệp</a>
+      </nav>
+      <div class="header-actions">
+        <button class="profile-btn-outline" type="button" id="logoutBtn">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="profile-shell">
+      <aside class="profile-sidebar">
+        <div class="profile-user">
+          <div class="profile-avatar" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+            </svg>
+          </div>
+          <div>
+            <p class="profile-user-name" id="sidebarName">Khách hàng DNT</p>
+            <p class="profile-user-sub" id="sidebarEmail">Đang tải...</p>
+          </div>
+        </div>
+
+        <nav class="profile-nav" aria-label="Danh mục hồ sơ">
+          <button type="button" data-section="notifications">🔔 Thông báo</button>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);padding:10px 12px 4px;text-transform:uppercase;letter-spacing:.06em;">👤 Tài khoản của tôi</div>
+          <button type="button" data-section="info" style="padding-left:24px;">Hồ sơ</button>
+          <button type="button" data-section="banks" style="padding-left:24px;">Ngân hàng &amp; Thẻ</button>
+          <button type="button" data-section="addresses" style="padding-left:24px;">Địa chỉ</button>
+          <button type="button" data-section="password" style="padding-left:24px;">Đổi mật khẩu</button>
+          <button type="button" data-section="google" style="padding-left:24px;">Liên kết Google</button>
+          <button type="button" data-section="notif-settings" style="padding-left:24px;">Cài đặt thông báo</button>
+          <button type="button" data-section="privacy" style="padding-left:24px;">Thiết lập riêng tư</button>
+          <button type="button" class="active" data-section="orders">📦 Đơn mua</button>
+          <button type="button" data-section="favorites">♡ Sản phẩm yêu thích</button>
+          <button type="button" data-section="vouchers">🎟 Kho Voucher</button>
+          <button type="button" data-section="coins">🪙 Điểm thưởng DNT</button>
+        </nav>
+      </aside>
+
+      <section class="profile-main">
+        <div class="profile-status" id="profileStatus" role="status" aria-live="polite"></div>
+
+        <!-- Sản phẩm đã đặt hàng -->
+        <div id="section-orders" class="profile-main">
+          <div class="order-tabs" role="tablist">
+            <button type="button" class="order-tab active" data-filter="all">Tất cả</button>
+            <button type="button" class="order-tab" data-filter="pending">Chờ xác nhận</button>
+            <button type="button" class="order-tab" data-filter="printing">Đang in ấn</button>
+            <button type="button" class="order-tab" data-filter="shipping">Đang giao</button>
+            <button type="button" class="order-tab" data-filter="completed">Hoàn thành</button>
+            <button type="button" class="order-tab" data-filter="cancelled">Đã hủy</button>
+          </div>
+          <input class="order-search" id="orderSearchInput" type="search" placeholder="Tìm theo mã đơn hàng hoặc tên mẫu thiệp..." />
+          <div id="ordersList" class="profile-main"></div>
+        </div>
+
+        <!-- Thông tin cá nhân -->
+        <div id="section-info" class="profile-card" hidden>
+          <h2>Thông tin cá nhân</h2>
+          <p class="profile-card-desc">Thông tin tài khoản và địa chỉ nhận hàng mặc định của bạn.</p>
+          <form class="profile-form" id="infoForm">
+            <div class="profile-field">
+              <label for="infoName">Họ và tên</label>
+              <input id="infoName" type="text" readonly />
+            </div>
+            <div class="profile-field">
+              <label for="infoEmail">Email</label>
+              <input id="infoEmail" type="email" readonly />
+            </div>
+            <div class="profile-field">
+              <label for="infoPhone">Số điện thoại</label>
+              <input id="infoPhone" type="tel" readonly />
+            </div>
+            <div class="profile-field">
+              <label for="infoAddress">Địa chỉ nhận hàng</label>
+              <input id="infoAddress" type="text" readonly />
+            </div>
+          </form>
+        </div>
+
+        <!-- Đổi mật khẩu -->
+        <div id="section-password" class="profile-card" hidden>
+          <h2>Đổi mật khẩu</h2>
+          <p class="profile-card-desc">Cập nhật mật khẩu mới để bảo vệ tài khoản DNT của bạn.</p>
+          <form class="profile-form" id="passwordForm">
+            <div class="profile-field">
+              <label for="oldPassword">Mật khẩu hiện tại</label>
+              <input id="oldPassword" type="password" required />
+            </div>
+            <div class="profile-field">
+              <label for="newPassword">Mật khẩu mới</label>
+              <input id="newPassword" type="password" minlength="8" required />
+            </div>
+            <div class="profile-field">
+              <label for="confirmNewPassword">Xác nhận mật khẩu mới</label>
+              <input id="confirmNewPassword" type="password" minlength="8" required />
+            </div>
+            <button type="submit" class="profile-btn">Lưu mật khẩu mới</button>
+          </form>
+        </div>
+
+        <!-- Liên kết tài khoản Google -->
+        <div id="section-google" class="profile-card" hidden>
+          <h2>Liên kết tài khoản Google</h2>
+          <p class="profile-card-desc">Liên kết tài khoản Google để đăng nhập nhanh hơn vào DNT.</p>
+          <button type="button" class="profile-btn-outline" id="linkGoogleBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
+            </svg>
+            Liên kết tài khoản Google
+          </button>
+        </div>
+
+        <!-- Sản phẩm yêu thích -->
+        <div id="section-favorites" class="profile-card" hidden>
+          <h2>Sản phẩm yêu thích</h2>
+          <p class="profile-card-desc">Các mẫu thiệp bạn đã lưu hoặc đánh dấu yêu thích trên trình duyệt này.</p>
+          <div id="favoritesList" class="fav-grid"></div>
+        </div>
+
+        <!-- Thông báo -->
+        <div id="section-notifications" class="profile-card" hidden>
+          <h2>Thông báo</h2>
+          <p class="profile-card-desc">Cập nhật tiến độ in ấn, giao hàng và ưu đãi từ DNT.</p>
+          <div class="order-note-box">Chưa có thông báo mới. Trạng thái đơn hàng của bạn sẽ được cập nhật tại đây.</div>
+        </div>
+
+        <!-- Ngân hàng & Thẻ -->
+        <div id="section-banks" class="profile-card" hidden>
+          <h2>Ngân hàng &amp; Thẻ</h2>
+          <p class="profile-card-desc">Quản lý tài khoản ngân hàng hoặc thẻ thanh toán khi DNT kích hoạt cổng thanh toán.</p>
+          <div class="order-note-box">Chưa liên kết tài khoản ngân hàng/thẻ nào.</div>
+        </div>
+
+        <!-- Địa chỉ -->
+        <div id="section-addresses" class="profile-card" hidden>
+          <h2>Địa chỉ nhận hàng</h2>
+          <p class="profile-card-desc">Địa chỉ giao thiệp mặc định của bạn.</p>
+          <div class="profile-field" style="max-width:560px;">
+            <label for="addrDefault">Địa chỉ mặc định</label>
+            <input id="addrDefault" type="text" readonly />
+          </div>
+        </div>
+
+        <!-- Cài đặt thông báo -->
+        <div id="section-notif-settings" class="profile-card" hidden>
+          <h2>Cài đặt thông báo</h2>
+          <p class="profile-card-desc">Chọn kênh nhận thông báo tiến độ đơn hàng và khuyến mãi.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;"><input type="checkbox" checked /> Nhận thông báo qua Email</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;"><input type="checkbox" /> Nhận thông báo khuyến mãi DNT</label>
+        </div>
+
+        <!-- Thiết lập riêng tư -->
+        <div id="section-privacy" class="profile-card" hidden>
+          <h2>Thiết lập riêng tư</h2>
+          <p class="profile-card-desc">Quản lý quyền riêng tư dữ liệu cá nhân và bản thiết kế thiệp của bạn.</p>
+          <div class="order-note-box">Thông tin cá nhân và bản thiết kế của bạn chỉ được dùng cho mục đích in ấn và giao hàng tại DNT.</div>
+        </div>
+
+        <!-- Kho Voucher -->
+        <div id="section-vouchers" class="profile-card" hidden>
+          <h2>Kho Voucher DNT</h2>
+          <p class="profile-card-desc">Mã giảm giá dành cho đơn đặt in thiệp của bạn.</p>
+          <div class="order-note-box">Hiện chưa có voucher khả dụng.</div>
+        </div>
+
+        <!-- Điểm thưởng DNT -->
+        <div id="section-coins" class="profile-card" hidden>
+          <h2>Điểm thưởng DNT</h2>
+          <p class="profile-card-desc">Tích điểm sau mỗi đơn đặt in thành công để đổi ưu đãi.</p>
+          <p style="font-size:20px;font-weight:700;color:var(--sage);margin:0;">0 điểm</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const statusEl = document.getElementById("profileStatus");
+        const navButtons = document.querySelectorAll(".profile-nav button");
+        const sections = {
+          orders: document.getElementById("section-orders"),
+          info: document.getElementById("section-info"),
+          password: document.getElementById("section-password"),
+          google: document.getElementById("section-google"),
+          favorites: document.getElementById("section-favorites"),
+          notifications: document.getElementById("section-notifications"),
+          banks: document.getElementById("section-banks"),
+          addresses: document.getElementById("section-addresses"),
+          "notif-settings": document.getElementById("section-notif-settings"),
+          privacy: document.getElementById("section-privacy"),
+          vouchers: document.getElementById("section-vouchers"),
+          coins: document.getElementById("section-coins")
+        };
+
+        let allOrders = [];
+        let currentFilter = "all";
+
+        function showStatus(msg, type) {
+          statusEl.textContent = msg;
+          statusEl.className = "profile-status show " + type;
+        }
+
+        function formatMoney(amount) {
+          return Number(amount || 0).toLocaleString("vi-VN") + "đ";
+        }
+
+        function formatDate(iso) {
+          if (!iso) return "—";
+          const d = new Date(iso);
+          return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("vi-VN");
+        }
+
+        function addDays(iso, days) {
+          if (!iso) return "—";
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return "—";
+          d.setDate(d.getDate() + days);
+          return d.toLocaleDateString("vi-VN");
+        }
+
+        navButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.dataset.section;
+            navButtons.forEach((b) => b.classList.toggle("active", b === btn));
+            Object.entries(sections).forEach(([key, el]) => {
+              el.hidden = key !== target;
+            });
+            statusEl.className = "profile-status";
+          });
+        });
+
+        function renderOrders() {
+          const listEl = document.getElementById("ordersList");
+          const keyword = document.getElementById("orderSearchInput").value.trim().toLowerCase();
+          const filtered = allOrders.filter((order) => {
+            const status = order.order_status || "pending";
+            const matchTab = currentFilter === "all" || status === currentFilter;
+            const matchText =
+              !keyword ||
+              String(order.order_number || "").toLowerCase().includes(keyword) ||
+              (order.items || []).some((i) => String(i.product_name || "").toLowerCase().includes(keyword));
+            return matchTab && matchText;
+          });
+
+          if (!filtered.length) {
+            listEl.innerHTML = `<div class="profile-card"><p style="margin:0;color:var(--muted);">Chưa có đơn hàng nào phù hợp.</p></div>`;
+            return;
+          }
+
+          listEl.innerHTML = filtered
+            .map((order) => {
+              const subtotal = Number(order.total_amount || 0);
+              const shippingFee = 30000;
+              const vat = Math.round(subtotal * 0.08);
+              const grandTotal = subtotal + shippingFee + vat;
+              const progressMap = {
+                pending: "Chờ xác nhận & kiểm tra file in",
+                printing: "Đang in ấn tại xưởng DNT",
+                shipping: "Đang giao hàng",
+                completed: "Giao hàng thành công",
+                cancelled: "Đã hủy"
+              };
+              const progressText = progressMap[order.order_status || "pending"] || "Đang xử lý";
+              const itemsHtml = (order.items || [])
+                .map((item) => `<div><strong>${item.product_name}</strong> × ${item.quantity}</div>`)
+                .join("");
+
+              return `
+                <article class="order-item-card">
+                  <div class="order-item-head">
+                    <span>Mã đơn: <strong>${order.order_number || order.id}</strong></span>
+                    <span class="order-progress">Tiến độ: ${progressText}</span>
+                  </div>
+                  <div>${itemsHtml || "Đơn đặt in thiệp DNT"}</div>
+                  <div class="order-meta-grid">
+                    <div><strong>Ngày đặt:</strong> ${formatDate(order.created_at)}</div>
+                    <div><strong>Dự kiến nhận:</strong> ${addDays(order.created_at, 4)}</div>
+                    <div><strong>Phí giao hàng:</strong> ${formatMoney(shippingFee)}</div>
+                    <div><strong>VAT (8%):</strong> ${formatMoney(vat)}</div>
+                  </div>
+                  <div class="order-note-box">
+                    <strong>Ghi chú khách hàng cần làm:</strong> Kiểm tra lại thông tin tên, ngày giờ trên thiệp và giữ liên lạc qua số điện thoại khi xưởng xác nhận mẫu in.
+                  </div>
+                  <div class="order-total-row">
+                    <span style="font-size:13px;color:var(--muted);">Đã bao gồm phí giao hàng & VAT 8%</span>
+                    <span class="order-total-price">Tổng đơn: ${formatMoney(grandTotal)}</span>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+        }
+
+        function renderFavorites() {
+          const favEl = document.getElementById("favoritesList");
+          let saved = [];
+          try {
+            saved = JSON.parse(localStorage.getItem("eclatSavedDesigns") || "[]");
+          } catch (_) {
+            saved = [];
+          }
+          if (!saved.length) {
+            favEl.innerHTML = `<p style="color:var(--muted);margin:0;">Bạn chưa có sản phẩm yêu thích nào.</p>`;
+            return;
+          }
+          favEl.innerHTML = saved
+            .map(
+              (item) => `
+              <div class="fav-card">
+                <strong>${item.productName || item.title || "Mẫu thiệp DNT"}</strong>
+                <span style="font-size:12px;color:var(--muted);">${item.size || "Kích thước chuẩn"}</span>
+                <a href="index.html#designer" style="font-size:13px;color:var(--sage);font-weight:600;text-decoration:none;">Mở thiết kế →</a>
+              </div>
+            `
+            )
+            .join("");
+        }
+
+        document.querySelectorAll(".order-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            currentFilter = tab.dataset.filter;
+            document.querySelectorAll(".order-tab").forEach((t) => t.classList.toggle("active", t === tab));
+            renderOrders();
+          });
+        });
+
+        document.getElementById("orderSearchInput").addEventListener("input", renderOrders);
+
+        document.getElementById("passwordForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const p1 = document.getElementById("newPassword").value;
+          const p2 = document.getElementById("confirmNewPassword").value;
+          if (p1 !== p2) {
+            showStatus("Mật khẩu mới xác nhận không khớp.", "error");
+            return;
+          }
+          showStatus("Chức năng đổi mật khẩu cần bổ sung API /api/auth/change-password ở backend.", "info");
+        });
+
+        document.getElementById("linkGoogleBtn").addEventListener("click", () => {
+          showStatus("Liên kết tài khoản Google hiện là nút chờ (placeholder), cần cấu hình Google OAuth ở backend.", "info");
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          window.location.href = "dangnhap.html";
+        });
+
+        async function init() {
+          try {
+            const res = await fetch("/api/auth/session");
+            const data = await res.json();
+            if (!data.user) {
+              window.location.href = "dangnhap.html";
+              return;
+            }
+            document.getElementById("sidebarName").textContent = data.user.full_name || "Khách hàng DNT";
+            document.getElementById("sidebarEmail").textContent = data.user.email || "";
+            document.getElementById("infoName").value = data.user.full_name || "";
+            document.getElementById("infoEmail").value = data.user.email || "";
+            document.getElementById("infoPhone").value = data.user.phone || "";
+            document.getElementById("infoAddress").value = data.user.address || "";
+            document.getElementById("addrDefault").value = data.user.address || "";
+
+            const ordRes = await fetch("/api/orders");
+            const ordData = await ordRes.json().catch(() => ({}));
+            allOrders = ordData.orders || [];
+            renderOrders();
+            renderFavorites();
+          } catch (_) {
+            showStatus("Không thể tải dữ liệu hồ sơ. Hãy kiểm tra kết nối máy chủ.", "error");
+          }
+        }
+
+        init();
+      })();
+    </script>
+    <script src="footer.js"></script>
+  </body>
+</html>

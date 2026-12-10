@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="DNT - Thiết kế và đặt in thiệp cho ngày đặc biệt" />
     <title>DNT</title>
+    <link rel="icon" type="image/png" href="logo-dnt.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
@@ -12,24 +13,23 @@
   </head>
   <body>
     <div class="loading-screen" id="loadingScreen" aria-hidden="true">
-      <div class="loading-mark">DNT</div>
+      <div class="loading-mark"><img src="logo-dnt.png" alt="DNT" /></div>
       <div class="loading-name">DNT</div>
       <div class="loading-line"><span></span></div>
     </div>
 
     <header class="topbar" id="topbar">
       <a class="brand" href="#home" aria-label="DNT">
-        <span class="brand-mark">DNT</span>
+        <span class="brand-mark"><img src="logo-dnt.png" alt="DNT" /></span>
+        <span>DNT</span>
       </a>
       <nav class="nav" id="mainNav" aria-label="Điều hướng chính">
         <a href="#home">Trang chủ</a>
-        <a href="#designer">Tạo thiệp</a>
         <a href="#collections">Mẫu thiệp</a>
-        <a href="#saved">Thiệp đã lưu</a>
-        <a href="#cart">Giỏ hàng</a>
-        <a href="#checkout">Thanh toán</a>
-        <a href="#guide">Hướng dẫn</a>
-        <button type="button" class="nav-chat" id="navChatButton">Chatbox</button>
+        <a href="#saved">Thiệp đã tạo</a>
+        <a href="#designer">Gói dịch vụ</a>
+        <a href="#guide">Cẩm nang</a>
+        <a href="#chatbox" id="navChatButton">Liên hệ</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button menu-button" type="button" id="menuButton" aria-label="Mở menu" aria-expanded="false">☰</button>
@@ -37,6 +37,12 @@
         <a class="cart-button" href="dangnhap.html" id="accountNavLink">Đăng nhập</a>
         <a class="cart-button" href="dangnhap.html" id="registerNavLink">Đăng ký</a>
         <button class="cart-button" type="button" id="cartButton" hidden>Giỏ hàng <span id="cartCount">0</span></button>
+        <a class="icon-button" href="hosokhachhang.html" id="profileAvatarLink" aria-label="Hồ sơ khách hàng" title="Hồ sơ khách hàng" hidden style="display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:50%;text-decoration:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+          </svg>
+        </a>
       </div>
     </header>
 
@@ -71,5 +77,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>
+    <script src="footer.js"></script>
   </body>
 </html>
