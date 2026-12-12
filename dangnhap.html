@@ -3,346 +3,385 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Đăng nhập & Đăng ký tài khoản DNT - Thiết kế và đặt in thiệp" />
+    <meta name="description" content="Đăng nhập & Tạo tài khoản DNT - Thiết kế và đặt in thiệp" />
     <title>Đăng nhập - DNT</title>
     <link rel="icon" type="image/png" href="logo-dnt.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fjalla+One&family=Grand+Hotel&family=Great+Vibes&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=5" />
     <style>
-      .topbar .brand-mark {
-        width: 44px;
-        height: 44px;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-      }
-
-      .auth-slogan {
-        margin: 0;
-        font-size: 13px;
-        color: var(--muted);
-        letter-spacing: 0.04em;
-        text-align: center;
-      }
-
-      .auth-page {
-        min-height: calc(100vh - 78px);
+      .figma-auth-page {
+        min-height: 100vh;
+        background: #f8eae2;
+        position: relative;
+        overflow: hidden;
+        padding: 36px 16px 64px;
         display: grid;
         place-items: center;
-        padding: 40px 16px;
-        background: var(--cream);
       }
 
-      .auth-card {
-        width: 100%;
-        max-width: 440px;
-        background: var(--paper);
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 32px 28px;
-        box-shadow: 0 12px 32px rgba(73, 54, 59, 0.06);
+      .figma-auth-flower-tl {
+        position: absolute;
+        top: -40px;
+        left: -30px;
+        width: 340px;
+        opacity: 0.78;
+        pointer-events: none;
       }
 
-      .auth-header {
-        text-align: center;
-        margin-bottom: 24px;
+      .figma-auth-flower-br {
+        position: absolute;
+        bottom: -40px;
+        right: -20px;
+        width: 340px;
+        opacity: 0.78;
+        pointer-events: none;
       }
 
-      .auth-header h1 {
-        margin: 0 0 8px;
-        font-family: "Playfair Display", serif;
-        font-size: 30px;
-        font-weight: 500;
-        color: var(--ink);
-      }
-
-      .auth-header p {
-        margin: 0;
-        font-size: 14px;
-        color: var(--muted);
-      }
-
-      .auth-tabs {
+      .figma-auth-logo {
+        position: absolute;
+        top: 28px;
+        left: 32px;
+        z-index: 3;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: #fff;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        border: 1px solid var(--line);
-        border-radius: 4px;
+        place-items: center;
+        box-shadow: 0 6px 20px rgba(114, 0, 2, 0.12);
         overflow: hidden;
-        margin-bottom: 22px;
-        background: var(--cream);
+        text-decoration: none;
       }
 
-      .auth-tab {
-        padding: 11px 12px;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background 0.2s ease, color 0.2s ease;
+      .figma-auth-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
       }
 
-      .auth-tab.active {
-        background: var(--ink);
-        color: #fff;
+      .figma-auth-box {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 560px;
+        padding: 12px 16px;
       }
 
-      .auth-form {
+      .figma-auth-title {
+        margin: 0 0 28px;
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: clamp(38px, 5vw, 56px);
+        font-weight: 700;
+        color: #720002;
+        letter-spacing: 0.04em;
+      }
+
+      .figma-auth-form {
         display: grid;
-        gap: 14px;
+        gap: 16px;
       }
 
-      .auth-form[hidden] {
+      .figma-auth-form[hidden] {
         display: none;
       }
 
-      .auth-field {
+      .figma-auth-field {
         display: grid;
         gap: 6px;
       }
 
-      .auth-field label {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--ink);
+      .figma-auth-field label {
+        font-family: "Fjalla One", sans-serif;
+        font-size: 16px;
+        color: #720002;
+        letter-spacing: 0.03em;
       }
 
-      .auth-field input {
+      .figma-auth-field input {
         width: 100%;
-        min-height: 44px;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background: #fff;
-        color: var(--ink);
-        font-size: 14px;
-      }
-
-      .auth-field input:focus {
-        outline: none;
-        border-color: var(--sage);
-      }
-
-      .auth-submit {
-        width: 100%;
-        min-height: 46px;
-        margin-top: 4px;
+        height: 52px;
+        padding: 0 16px;
         border: 0;
-        border-radius: 4px;
-        background: var(--ink);
+        border-radius: 2px;
+        background: #fffdfb;
+        color: #49363b;
+        font-size: 15px;
+      }
+
+      .figma-auth-field input:focus {
+        outline: 2px solid rgba(114, 0, 2, 0.35);
+      }
+
+      .figma-auth-link-center {
+        text-align: center;
+        margin: 6px 0;
+      }
+
+      .figma-auth-link-btn {
+        background: none;
+        border: 0;
+        padding: 4px 8px;
+        font-family: "Fjalla One", sans-serif;
+        font-size: 16px;
+        color: #720002;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .figma-auth-link-btn:hover {
+        text-decoration: underline;
+      }
+
+      .figma-auth-submit {
+        display: block;
+        margin: 6px auto 0;
+        min-width: 240px;
+        height: 56px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 2px;
+        background: #720002;
         color: #fff;
-        font-size: 14px;
-        font-weight: 600;
+        font-family: "Fjalla One", sans-serif;
+        font-size: 20px;
+        letter-spacing: 0.04em;
         cursor: pointer;
       }
 
-      .auth-submit:disabled {
-        opacity: 0.65;
-        cursor: not-allowed;
+      .figma-auth-submit:hover {
+        background: #580002;
       }
 
-      .auth-divider {
+      .figma-auth-submit-muted {
+        background: #d8d8d8;
+        color: #720002;
+        min-width: 280px;
+      }
+
+      .figma-auth-divider {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin: 20px 0;
-        color: var(--muted);
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        gap: 16px;
+        margin: 22px auto 16px;
+        max-width: 340px;
+        font-family: "Fjalla One", sans-serif;
+        font-size: 18px;
+        color: #720002;
       }
 
-      .auth-divider::before,
-      .auth-divider::after {
+      .figma-auth-divider::before,
+      .figma-auth-divider::after {
         content: "";
         flex: 1;
         height: 1px;
-        background: var(--line);
+        background: rgba(114, 0, 2, 0.45);
       }
 
-      .auth-google-btn {
-        width: 100%;
-        min-height: 44px;
-        display: inline-flex;
+      .figma-google-btn {
+        display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
-        border: 1px solid var(--line);
+        width: 100%;
+        max-width: 340px;
+        height: 46px;
+        margin: 0 auto 16px;
+        border: 1px solid rgba(114, 0, 2, 0.25);
         border-radius: 4px;
-        background: #fff;
-        color: var(--ink);
+        background: #fffdfb;
+        color: #49363b;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
       }
 
-      .auth-google-btn:hover {
-        border-color: var(--sage);
-        background: var(--cream);
+      .figma-google-btn:hover {
+        background: #fff;
+        border-color: #720002;
       }
 
-      .auth-status {
+      .figma-auth-status {
         margin-top: 16px;
-        padding: 10px 12px;
+        padding: 12px 14px;
         border-radius: 4px;
-        font-size: 13px;
-        line-height: 1.5;
+        font-size: 14px;
+        text-align: center;
         display: none;
       }
 
-      .auth-status.show {
+      .figma-auth-status.show {
         display: block;
       }
 
-      .auth-status.error {
+      .figma-auth-status.error {
         background: #fdf0f1;
         border: 1px solid #e7b9bf;
         color: #8c2d3a;
       }
 
-      .auth-status.success {
+      .figma-auth-status.success {
         background: #eff7f1;
         border: 1px solid #b9dfc2;
         color: #245c34;
       }
 
-      .auth-status.info {
-        background: #f8f5ef;
-        border: 1px solid var(--line);
-        color: var(--ink);
+      .figma-auth-status.info {
+        background: #fffdfb;
+        border: 1px solid #eadcdf;
+        color: #720002;
       }
 
-      .auth-back {
+      .figma-auth-back {
         display: inline-block;
         margin-top: 18px;
-        font-size: 13px;
-        color: var(--muted);
+        font-size: 14px;
+        color: #720002;
         text-decoration: none;
+        font-weight: 600;
       }
 
-      .auth-back:hover {
-        color: var(--ink);
-        text-decoration: underline;
+      @media (max-width: 720px) {
+        .figma-auth-logo {
+          position: static;
+          margin: 0 auto 16px;
+          width: 76px;
+          height: 76px;
+        }
       }
     </style>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="DNT - Trang chủ">
-        <span class="brand-mark"><img src="logo-dnt.png" alt="DNT" /></span>
-        <span>DNT</span>
+    <main class="figma-auth-page">
+      <img class="figma-auth-flower-tl" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <img class="figma-auth-flower-br" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+
+      <a class="figma-auth-logo" href="index.html" aria-label="DNT - Trang chủ">
+        <img src="logo-dnt.png" alt="DNT" />
       </a>
-      <p class="auth-slogan">Thiết kế và đặt in thiệp cho ngày đặc biệt</p>
-      <div class="header-actions">
-        <a class="text-button" href="index.html">Quay lại trang chủ</a>
-      </div>
-    </header>
 
-    <main class="auth-page">
-      <section class="auth-card" aria-label="Khung đăng nhập và đăng ký">
-        <div class="auth-header">
-          <h1>Tài khoản DNT</h1>
-          <p>Đăng nhập hoặc tạo tài khoản để lưu thiết kế và đặt in thiệp</p>
-        </div>
+      <section class="figma-auth-box" aria-label="Tài khoản DNT">
+        <h1 class="figma-auth-title" id="authHeading">ĐĂNG NHẬP</h1>
 
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Đăng nhập</button>
-          <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Đăng ký</button>
-        </div>
-
-        <form class="auth-form" id="loginForm">
-          <div class="auth-field">
-            <label for="loginEmail">Email</label>
-            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="example@gmail.com" required />
+        <!-- ĐĂNG NHẬP -->
+        <form class="figma-auth-form" id="loginForm">
+          <div class="figma-auth-field">
+            <label for="loginEmail">EMAIL / SỐ ĐIỆN THOẠI</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="ngvana@gmail.com" required />
           </div>
-          <div class="auth-field">
-            <label for="loginPassword">Mật khẩu</label>
+          <div class="figma-auth-field">
+            <label for="loginPassword">MẬT KHẨU</label>
             <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
           </div>
-          <button type="submit" class="auth-submit" id="loginSubmit">Đăng nhập</button>
+          <div class="figma-auth-link-center">
+            <button type="button" class="figma-auth-link-btn" id="goForgotBtn">QUÊN MẬT KHẨU?</button>
+          </div>
+          <button type="submit" class="figma-auth-submit">ĐĂNG NHẬP</button>
+
+          <div class="figma-auth-divider">HOẶC</div>
+
+          <button type="button" class="figma-google-btn" id="googleLoginBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
+            </svg>
+            Đăng nhập thông qua Google
+          </button>
+
+          <div class="figma-auth-link-center">
+            <button type="button" class="figma-auth-link-btn" id="goRegisterBtn">CHƯA CÓ TÀI KHOẢN? ĐĂNG KÝ</button>
+          </div>
         </form>
 
-        <form class="auth-form" id="registerForm" hidden>
-          <div class="auth-field">
-            <label for="registerName">Họ và tên</label>
+        <!-- TẠO TÀI KHOẢN -->
+        <form class="figma-auth-form" id="registerForm" hidden>
+          <div class="figma-auth-field">
+            <label for="registerName">HỌ VÀ TÊN</label>
             <input id="registerName" name="name" type="text" autocomplete="name" placeholder="Nguyễn Văn A" required />
           </div>
-          <div class="auth-field">
-            <label for="registerEmail">Email</label>
+          <div class="figma-auth-field">
+            <label for="registerEmail">EMAIL</label>
             <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="example@gmail.com" required />
           </div>
-          <div class="auth-field">
-            <label for="registerPhone">Số điện thoại</label>
+          <div class="figma-auth-field">
+            <label for="registerPhone">SỐ ĐIỆN THOẠI</label>
             <input id="registerPhone" name="phone" type="tel" autocomplete="tel" placeholder="09xxxxxxxx" pattern="0[0-9]{9,10}" required />
           </div>
-          <div class="auth-field">
-            <label for="registerAddress">Địa chỉ nhận hàng</label>
+          <div class="figma-auth-field">
+            <label for="registerAddress">ĐỊA CHỈ NHẬN HÀNG</label>
             <input id="registerAddress" name="address" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required />
           </div>
-          <div class="auth-field">
-            <label for="registerPassword">Mật khẩu</label>
+          <div class="figma-auth-field">
+            <label for="registerPassword">MẬT KHẨU</label>
             <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Ít nhất 8 ký tự" required />
           </div>
-          <div class="auth-field">
-            <label for="registerConfirm">Xác nhận mật khẩu</label>
+          <div class="figma-auth-field">
+            <label for="registerConfirm">XÁC NHẬN MẬT KHẨU</label>
             <input id="registerConfirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu" required />
           </div>
-          <button type="submit" class="auth-submit" id="registerSubmit">Đăng ký tài khoản</button>
+          <button type="submit" class="figma-auth-submit">ĐĂNG KÝ</button>
+
+          <div class="figma-auth-link-center" style="margin-top: 12px;">
+            <button type="button" class="figma-auth-link-btn" id="goLoginFromRegisterBtn">ĐÃ CÓ TÀI KHOẢN? ĐĂNG NHẬP</button>
+          </div>
         </form>
 
-        <div class="auth-divider">hoặc</div>
+        <!-- QUÊN MẬT KHẨU -->
+        <form class="figma-auth-form" id="forgotForm" hidden>
+          <div class="figma-auth-field">
+            <label for="forgotContact">EMAIL / SỐ ĐIỆN THOẠI</label>
+            <input id="forgotContact" name="contact" type="text" placeholder="Nhập email hoặc số điện thoại" required />
+          </div>
+          <button type="submit" class="figma-auth-submit figma-auth-submit-muted">Gửi mã xác thực</button>
+          <div class="figma-auth-link-center" style="margin-top: 12px;">
+            <button type="button" class="figma-auth-link-btn" id="goLoginFromForgotBtn">Bạn đã nhớ mật khẩu ? Đăng nhập ngay</button>
+          </div>
+        </form>
 
-        <button type="button" class="auth-google-btn" id="googleLoginBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.5 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
-          </svg>
-          Đăng nhập thông qua Google
-        </button>
-
-        <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+        <div class="figma-auth-status" id="authStatus" role="status" aria-live="polite"></div>
 
         <div style="text-align: center;">
-          <a class="auth-back" href="index.html">← Quay lại trang chủ DNT</a>
+          <a class="figma-auth-back" href="index.html">← Quay lại trang chủ DNT</a>
         </div>
       </section>
     </main>
 
     <script>
       (function () {
-        const tabLogin = document.getElementById("tabLogin");
-        const tabRegister = document.getElementById("tabRegister");
+        const heading = document.getElementById("authHeading");
         const loginForm = document.getElementById("loginForm");
         const registerForm = document.getElementById("registerForm");
-        const googleLoginBtn = document.getElementById("googleLoginBtn");
+        const forgotForm = document.getElementById("forgotForm");
         const authStatus = document.getElementById("authStatus");
-        const registerPhoneInput = document.getElementById("registerPhone");
 
         function showStatus(message, type) {
           authStatus.textContent = message;
-          authStatus.className = "auth-status show " + type;
+          authStatus.className = "figma-auth-status show " + type;
         }
 
         function clearStatus() {
           authStatus.textContent = "";
-          authStatus.className = "auth-status";
+          authStatus.className = "figma-auth-status";
         }
 
-        function switchTab(mode) {
-          const isLogin = mode === "login";
-          tabLogin.classList.toggle("active", isLogin);
-          tabRegister.classList.toggle("active", !isLogin);
-          tabLogin.setAttribute("aria-selected", String(isLogin));
-          tabRegister.setAttribute("aria-selected", String(!isLogin));
-          loginForm.hidden = !isLogin;
-          registerForm.hidden = isLogin;
+        function switchMode(mode) {
+          loginForm.hidden = mode !== "login";
+          registerForm.hidden = mode !== "register";
+          forgotForm.hidden = mode !== "forgot";
+          heading.textContent = mode === "register" ? "TẠO TÀI KHOẢN" : mode === "forgot" ? "QUÊN MẬT KHẨU" : "ĐĂNG NHẬP";
           clearStatus();
         }
 
-        tabLogin.addEventListener("click", () => switchTab("login"));
-        tabRegister.addEventListener("click", () => switchTab("register"));
+        if (window.location.hash === "#register") switchMode("register");
+        else if (window.location.hash === "#forgot") switchMode("forgot");
+
+        document.getElementById("goRegisterBtn").addEventListener("click", () => switchMode("register"));
+        document.getElementById("goForgotBtn").addEventListener("click", () => switchMode("forgot"));
+        document.getElementById("goLoginFromRegisterBtn").addEventListener("click", () => switchMode("login"));
+        document.getElementById("goLoginFromForgotBtn").addEventListener("click", () => switchMode("login"));
 
         loginForm.addEventListener("submit", async (event) => {
           event.preventDefault();
@@ -364,8 +403,8 @@
             showStatus("Đăng nhập thành công! Đang chuyển về trang chủ...", "success");
             setTimeout(() => {
               window.location.href = "index.html";
-            }, 800);
-          } catch (error) {
+            }, 700);
+          } catch (_) {
             showStatus("Không thể kết nối máy chủ. Hãy kiểm tra server Node.js.", "error");
           }
         });
@@ -375,7 +414,7 @@
           clearStatus();
           const name = document.getElementById("registerName").value.trim();
           const email = document.getElementById("registerEmail").value.trim();
-          const phone = registerPhoneInput.value.trim();
+          const phone = document.getElementById("registerPhone").value.trim();
           const address = document.getElementById("registerAddress").value.trim();
           const password = document.getElementById("registerPassword").value;
           const confirmPassword = document.getElementById("registerConfirm").value;
@@ -399,13 +438,33 @@
             showStatus("Đăng ký thành công! Đang chuyển về trang chủ...", "success");
             setTimeout(() => {
               window.location.href = "index.html";
-            }, 800);
-          } catch (error) {
+            }, 700);
+          } catch (_) {
             showStatus("Không thể kết nối máy chủ. Hãy kiểm tra server Node.js.", "error");
           }
         });
 
-        googleLoginBtn.addEventListener("click", () => {
+        forgotForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          clearStatus();
+          const contact = document.getElementById("forgotContact").value.trim();
+          try {
+            const response = await fetch("/api/auth/recovery", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: contact })
+            });
+            const data = await response.json().catch(() => ({}));
+            showStatus(
+              data.message || data.error || "Tính năng gửi mã xác thực qua Email/SMS chưa cấu hình nhà cung cấp gửi tin nhắn.",
+              "info"
+            );
+          } catch (_) {
+            showStatus("Tính năng gửi mã xác thực qua Email/SMS cần cấu hình máy chủ và dịch vụ gửi tin.", "info");
+          }
+        });
+
+        document.getElementById("googleLoginBtn").addEventListener("click", () => {
           showStatus(
             "Đăng nhập thông qua Google hiện là nút chờ (placeholder). Cần cấu hình Google OAuth credentials và callback ở backend để sử dụng.",
             "info"
@@ -413,6 +472,6 @@
         });
       })();
     </script>
-    <script src="footer.js?v=2"></script>
+    <script src="footer.js?v=5"></script>
   </body>
 </html>

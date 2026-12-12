@@ -43,12 +43,13 @@
   const style = document.createElement("style");
   style.textContent = `
     .dnt-footer {
-      background: #141112;
-      color: #e8dfe1;
+      background: #f1dcd5;
+      color: #49363b;
       padding: 48px 5.5% 28px;
-      margin-top: 48px;
+      margin-top: 0;
       font-size: 13px;
       line-height: 1.7;
+      border-top: 1px solid rgba(114,0,2,0.12);
     }
     .dnt-footer-grid {
       max-width: 1200px;
@@ -57,34 +58,34 @@
       grid-template-columns: 1.4fr 1fr 1fr;
       gap: 36px;
       padding-bottom: 32px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 1px solid rgba(114,0,2,0.14);
     }
     .dnt-footer-brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-family: "Playfair Display", serif;
-      font-size: 20px;
-      font-weight: 600;
-      color: #fff;
+      font-family: "Grand Hotel", cursive;
+      font-size: 28px;
+      font-weight: 400;
+      color: #720002;
       text-decoration: none;
       margin-bottom: 12px;
     }
     .dnt-footer-mark {
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(255,255,255,0.35);
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(114,0,2,0.2);
       border-radius: 50%;
       display: grid;
       place-items: center;
       overflow: hidden;
-      background: #1f1a1c;
+      background: #fff;
     }
     .dnt-footer-mark img {
       width: 100%;
       height: 100%;
-      max-width: 44px;
-      max-height: 44px;
+      max-width: 48px;
+      max-height: 48px;
       object-fit: contain;
       display: block;
     }
@@ -92,7 +93,7 @@
       margin: 0 0 12px;
       font-size: 14px;
       font-weight: 700;
-      color: #fff;
+      color: #720002;
     }
     .dnt-footer-links {
       display: grid;
@@ -104,14 +105,14 @@
       border: 0;
       padding: 0;
       text-align: left;
-      color: #cbbec1;
+      color: #49363b;
       font-size: 13px;
       cursor: pointer;
       text-decoration: none;
     }
     .dnt-footer-links a:hover,
     .dnt-footer-links button:hover {
-      color: #fff;
+      color: #720002;
       text-decoration: underline;
     }
     .dnt-footer-bottom {
@@ -121,7 +122,7 @@
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
-      color: #a99a9e;
+      color: #6e565c;
       font-size: 12px;
     }
     .dnt-legal-dialog {
@@ -180,10 +181,10 @@
           <span class="dnt-footer-mark"><img src="logo-dnt.png" alt="DNT" /></span>
           <span>DNT</span>
         </a>
-        <p style="margin:0 0 10px;color:#cbbec1;">
+        <p style="margin:0 0 10px;color:#49363b;">
           Nền tảng thiết kế và đặt in thiệp mời trực tuyến hiện đại, tinh tế, giúp bạn gửi trao lời mời trọn vẹn cho mọi dịp đặc biệt.
         </p>
-        <p style="margin:0;color:#a99a9e;">Website: DNT · Thiết kế &amp; In ấn Thiệp</p>
+        <p style="margin:0;color:#720002;font-weight:600;">Website: DNT · Thiết kế &amp; In ấn Thiệp</p>
       </div>
 
       <div>

@@ -18,14 +18,15 @@ let savedFilter = "all";
 let productViews = JSON.parse(localStorage.getItem("eclatProductViews") || "{}");
 
 const products = [
-  { name: "Thiệp hoa mẫu đơn – Peony", category: "floral", occasion: "wedding", style: "Đám cưới / Hoa mẫu đơn", price: "Từ 3.200đ", unitPrice: 3200, initials: "M & A", color: "#bf7f8e" },
-  { name: "Thiệp cưới tối giản – Lumi", category: "minimal", occasion: "wedding", style: "Đám cưới / Tối giản", price: "Từ 2.500đ", unitPrice: 2500, initials: "H & L", color: "#b89a78" },
-  { name: "Thiệp vintage – Rosé", category: "classic", occasion: "wedding", style: "Đám cưới / Cổ điển", price: "Từ 3.500đ", unitPrice: 3500, initials: "T & N", color: "#b87979" },
-  { name: "Thiệp cưới thanh lịch – Élan", category: "classic", occasion: "wedding", style: "Đám cưới / Thanh lịch", price: "Từ 3.000đ", unitPrice: 3000, initials: "A & K", color: "#987d9d" },
-  { name: "Thiệp sinh nhật – Confetti", category: "floral", occasion: "birthday", style: "Sinh nhật / Rực rỡ", price: "Từ 2.200đ", unitPrice: 2200, initials: "HAPPY", color: "#c98678" },
-  { name: "Thiệp thôi nôi – Little Star", category: "minimal", occasion: "baby", style: "Thôi nôi / Dịu dàng", price: "Từ 2.400đ", unitPrice: 2400, initials: "1 YEAR", color: "#91a89b" },
-  { name: "Thiệp khai trương – Bloom", category: "classic", occasion: "opening", style: "Khai trương / Trang trọng", price: "Từ 2.800đ", unitPrice: 2800, initials: "OPEN", color: "#b99a69" }
+  { name: "Thiệp hoa mẫu đơn – Peony", category: "floral", occasion: "wedding", style: "Đám cưới / Hoa mẫu đơn", price: "Từ 3.200đ", unitPrice: 3200, initials: "M & A", color: "#bf7f8e", image: "assets/figma/tpl-1.png", titleEn: "Botanical Minimalism" },
+  { name: "Thiệp cưới tối giản – Lumi", category: "minimal", occasion: "wedding", style: "Đám cưới / Tối giản", price: "Từ 2.500đ", unitPrice: 2500, initials: "H & L", color: "#b89a78", image: "assets/figma/tpl-2.png", titleEn: "Romantic Elegance" },
+  { name: "Thiệp vintage – Rosé", category: "classic", occasion: "wedding", style: "Đám cưới / Cổ điển", price: "Từ 3.500đ", unitPrice: 3500, initials: "T & N", color: "#b87979", image: "assets/figma/tpl-3.png", titleEn: "Modern Editorial" },
+  { name: "Thiệp cưới thanh lịch – Élan", category: "classic", occasion: "wedding", style: "Đám cưới / Thanh lịch", price: "Từ 3.000đ", unitPrice: 3000, initials: "A & K", color: "#987d9d", image: "assets/figma/col-wedding.png", titleEn: "Classic Wedding" },
+  { name: "Thiệp sinh nhật – Confetti", category: "floral", occasion: "birthday", style: "Sinh nhật / Rực rỡ", price: "Từ 2.200đ", unitPrice: 2200, initials: "HAPPY", color: "#c98678", image: "assets/figma/col-birthday.png", titleEn: "Birthday Celebration" },
+  { name: "Thiệp thôi nôi – Little Star", category: "minimal", occasion: "baby", style: "Thôi nôi / Dịu dàng", price: "Từ 2.400đ", unitPrice: 2400, initials: "1 YEAR", color: "#91a89b", image: "assets/figma/cart-2.png", titleEn: "Little Star" },
+  { name: "Thiệp khai trương – Bloom", category: "classic", occasion: "opening", style: "Khai trương / Trang trọng", price: "Từ 2.800đ", unitPrice: 2800, initials: "OPEN", color: "#b99a69", image: "assets/figma/col-event.png", titleEn: "Grand Opening" }
 ];
+let catalogPageNumber = 1;
 selectedProduct = products[0];
 
 function recordProductView(product) {
@@ -190,12 +191,14 @@ function updateHeader() {
   const accountLink = document.querySelector("#accountNavLink");
   const registerLink = document.querySelector("#registerNavLink");
   const cartButton = document.querySelector("#cartButton");
+  const cartNavLink = document.querySelector("#cartNavLink");
   const profileAvatarLink = document.querySelector("#profileAvatarLink");
   if (accountLink) {
     accountLink.hidden = Boolean(currentUser);
   }
-  if (registerLink) registerLink.hidden = Boolean(currentUser);
+  if (registerLink) registerLink.hidden = true;
   if (cartButton) cartButton.hidden = !currentUser;
+  if (cartNavLink) cartNavLink.hidden = !currentUser;
   if (profileAvatarLink) profileAvatarLink.hidden = !currentUser;
   document.querySelectorAll("#mainNav a").forEach((link) => {
     link.classList.toggle("active", link.getAttribute("href") === "#" + routeName());
@@ -206,33 +209,60 @@ function footerPage() {
   return "";
 }
 
-function homePage() {
+function figmaBanner(subtitle, showStartBtn = false) {
   return `
-    <section class="hero hero-figma">
-      <img class="hero-figma-bg" src="assets/figma/hero-bg.png" alt="" aria-hidden="true" />
-      <img class="hero-figma-flower-top" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
-      <img class="hero-figma-flower-left" src="assets/figma/flower-left.png" alt="" aria-hidden="true" />
-      <div class="hero-copy">
-        <p class="eyebrow">DNT · THIẾT KẾ &amp; IN ẤN THIỆP</p>
-        <h1>Your Story, <em>Your Invitation</em></h1>
-        <p class="hero-text">Lưu giữ khoảnh khắc qua từng tấm thiệp. Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn.</p>
-        <div class="hero-actions">
-          <a class="primary-button" href="#designer">Bắt đầu thiết kế</a>
-          <a class="text-button" href="#collections">Xem mẫu thiệp <span>→</span></a>
-        </div>
-        <div class="occasion-links" aria-label="Danh mục thiệp">
-          <a href="#collections" data-occasion="wedding">Đám cưới</a>
-          <a href="#collections" data-occasion="birthday">Sinh nhật</a>
-          <a href="#collections" data-occasion="baby">Thôi nôi</a>
-          <a href="#collections" data-occasion="opening">Khai trương</a>
-        </div>
-      </div>
-      <div class="hero-art hero-figma-art" aria-label="Mẫu thiệp cưới">
-        <img class="hero-figma-card" src="assets/figma/hero-card.png" alt="Mẫu thiệp cưới DNT" />
+    <section class="figma-banner">
+      <img class="figma-banner-flower-l" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <img class="figma-banner-flower-r" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <div class="figma-banner-inner">
+        <h1 class="figma-banner-title">D N T</h1>
+        <p class="figma-banner-sub">${escapeHtml(subtitle)}</p>
+        ${showStartBtn ? `<a class="figma-banner-cta" href="#designer" onclick="document.querySelector('#coupleName')?.focus()">BẮT ĐẦU THIẾT KẾ</a>` : ""}
       </div>
     </section>
-    <section class="catalog-section" id="collections">
-      ${catalogContent("all")}
+  `;
+}
+
+function homePage() {
+  const loggedInCards = currentUser ? `
+    <div class="hero-collections-row" aria-label="Bộ sưu tập nổi bật">
+      <a class="hero-col-card" href="#collections" data-occasion="wedding">
+        <div class="hero-col-head">Wedding<br />Collection</div>
+        <img src="assets/figma/col-wedding.png" alt="Wedding Collection" />
+      </a>
+      <a class="hero-col-card" href="#collections" data-occasion="birthday">
+        <div class="hero-col-head">Birthday<br />Collection</div>
+        <img src="assets/figma/col-birthday.png" alt="Birthday Collection" />
+      </a>
+      <a class="hero-col-card" href="#collections" data-occasion="opening">
+        <div class="hero-col-head">Event<br />Collection</div>
+        <img src="assets/figma/col-event.png" alt="Event Collection" />
+      </a>
+    </div>
+  ` : "";
+
+  return `
+    <section class="hero-figma">
+      <div class="hero-figma-strip" aria-hidden="true">
+        <img class="hero-figma-flower-tl" src="assets/figma/flower-top.png" alt="" />
+        <img class="hero-figma-flower-tr" src="assets/figma/flower-top.png" alt="" />
+      </div>
+      <div class="hero-figma-stage">
+        <img class="hero-figma-flower-bl" src="assets/figma/flower-left.png" alt="" aria-hidden="true" />
+        <div class="hero-figma-copy">
+          <h1>Your Story, Your Invitation</h1>
+          <p>Lưu giữ khoảnh khắc qua từng tấm thiệp</p>
+        </div>
+        <div class="hero-figma-photo" aria-label="Mẫu thiệp cưới DNT">
+          <img src="assets/figma/hero-card.png" alt="Mẫu thiệp cưới DNT" />
+        </div>
+      </div>
+      ${loggedInCards}
+      <div class="hero-social-bar" aria-label="Mạng xã hội DNT">
+        <a class="hero-social-dot" href="#collections" title="Mẫu thiệp">✿</a>
+        <a class="hero-social-dot" href="#designer" title="Thiết kế">✎</a>
+        <a class="hero-social-dot" href="#chatbox" title="Hỗ trợ">💬</a>
+      </div>
     </section>
   `;
 }
@@ -242,28 +272,61 @@ function catalogContent(filter = "all") {
     (filter === "all" || product.category === filter) &&
     (activeOccasionFilter === "all" || product.occasion === activeOccasionFilter)
   );
+  const pageSize = 3;
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  if (catalogPageNumber > totalPages) catalogPageNumber = 1;
+  const paged = visible.slice((catalogPageNumber - 1) * pageSize, catalogPageNumber * pageSize);
+
   return `
-    <div class="section-heading">
-      <div><p class="eyebrow">MẪU THIỆP</p><h2>${activeOccasionFilter === "all" ? "Hàng trăm mẫu thiệp" : ({wedding:"Thiệp đám cưới",birthday:"Thiệp sinh nhật",baby:"Thiệp thôi nôi",opening:"Thiệp khai trương"})[activeOccasionFilter]}</h2></div>
-      <div class="filters" role="group" aria-label="Lọc mẫu thiệp">
-        ${["all","floral","minimal","classic"].map((item) => `<button class="filter ${item === filter ? "active" : ""}" type="button" data-filter="${item}">${({all:"Tất cả",floral:"Hoa lá",minimal:"Tối giản",classic:"Cổ điển"})[item]}</button>`).join("")}
+    <div class="catalog-figma-wrap">
+      <aside class="catalog-figma-sidebar">
+        <div class="catalog-figma-side-head">Danh mục</div>
+        <div class="catalog-figma-cats" role="group" aria-label="Danh mục thiệp">
+          ${[
+            ["all", "Tất cả mẫu thiệp"],
+            ["wedding", "Wedding Collection"],
+            ["birthday", "Birthday Collection"],
+            ["opening", "Event Collection"],
+            ["baby", "Anniversary & Baby"]
+          ].map(([value, label]) => `<button type="button" class="catalog-figma-cat ${activeOccasionFilter === value ? "active" : ""}" data-occasion-filter="${value}">${label}</button>`).join("")}
+        </div>
+      </aside>
+
+      <div class="catalog-figma-main">
+        <div class="catalog-figma-search-row">
+          <label class="catalog-figma-search">
+            <span class="sr-only">Tìm kiếm mẫu thiệp</span>
+            <input id="templateSearch" type="search" placeholder="Tìm kiếm mẫu thiệp..." />
+            <span aria-hidden="true">⌕</span>
+          </label>
+        </div>
+
+        <div class="catalog-figma-bar">Mẫu Thiệp</div>
+
+        <div class="catalog-figma-grid">
+          ${paged.map((product, index) => `
+            <article class="catalog-figma-card product-card" data-name="${escapeHtml(product.name)}" data-index="${index}" data-search="${escapeHtml(`${product.name} ${product.titleEn || ""} ${product.style}`.toLowerCase())}">
+              <div class="catalog-figma-card-img">
+                <img src="${escapeHtml(product.image || "assets/figma/tpl-1.png")}" alt="${escapeHtml(product.name)}" />
+              </div>
+              <h3>${escapeHtml(product.titleEn || product.name)}</h3>
+              <p>${escapeHtml(product.name)} · ${escapeHtml(product.price)}</p>
+            </article>
+          `).join("")}
+        </div>
+
+        <div class="catalog-figma-pager" aria-label="Phân trang">
+          ${Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => `
+            <button type="button" class="catalog-figma-page-btn ${num === catalogPageNumber ? "active" : ""}" data-catalog-page="${num}">${num}</button>
+          `).join("")}
+        </div>
       </div>
     </div>
-    <div class="catalog-tools">
-      <div class="occasion-filters" role="group" aria-label="Danh mục thiệp">
-        ${[["all","Tất cả"],["wedding","Đám cưới"],["birthday","Sinh nhật"],["baby","Thôi nôi"],["opening","Khai trương"]].map(([value,label]) => `<button class="occasion-filter ${value === activeOccasionFilter ? "active" : ""}" type="button" data-occasion-filter="${value}">${label}</button>`).join("")}
-      </div>
-      <label class="catalog-search"><span class="sr-only">Tìm kiếm mẫu thiệp</span><input id="templateSearch" type="search" placeholder="Tìm kiếm mẫu thiệp..." /><span aria-hidden="true">⌕</span></label>
-    </div>
-    <div class="product-grid">
-      ${visible.map((product, index) => renderProductCard(product, index)).join("")}
-    </div>
-    ${recommendationsSection(null, "Gợi ý dành cho bạn", "Dựa trên màu sắc, thiết kế và chủ đề bạn đã xem")}
   `;
 }
 
 function collectionsPage() {
-  return `<section class="page"><div class="page-heading"><p class="eyebrow">SAVE YOUR DAY</p><h1>Mẫu thiệp</h1><p>Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn.</p></div><section class="catalog-section">${catalogContent(activeStyleFilter)}</section></section>`;
+  return `<section class="page">${figmaBanner("Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn")}<section class="catalog-section" style="padding:0;background:transparent;">${catalogContent(activeStyleFilter)}</section></section>`;
 }
 
 function designerPage() {
@@ -271,102 +334,190 @@ function designerPage() {
   const designText = activeDraft?.inviteText || "Trân trọng kính mời";
   const designDate = activeDraft?.date || "12 . 12 . 2026";
   const designFont = activeDraft?.font || "script";
-  const designColor = /^#[0-9a-f]{6}$/i.test(activeDraft?.color || "") ? activeDraft.color : selectedProduct.color;
+  const designColor = /^#[0-9a-f]{6}$/i.test(activeDraft?.color || "") ? activeDraft.color : (selectedProduct.color || "#720002");
   const designBackground = /^#[0-9a-f]{6}$/i.test(activeDraft?.background || "") ? activeDraft.background : "#fffefa";
   const designIcon = ["✿", "♡", "❀", "✦", "none"].includes(activeDraft?.icon) ? activeDraft.icon : "✿";
-  const designSize = ["portrait", "classic", "square"].includes(activeDraft?.size) ? activeDraft.size : "portrait";
+  const designSize = ["portrait", "classic", "landscape-wide", "square"].includes(activeDraft?.size) ? activeDraft.size : "portrait";
   return `
     <section class="page">
-      <div class="page-heading"><p class="eyebrow">SAVE YOUR DAY</p><h1>Tạo thiệp</h1><p>Dễ dàng · nhanh chóng · theo phong cách của bạn</p></div>
-      <section class="designer-section">
-        <div class="designer-panel">
-          <div class="designer-heading"><p class="eyebrow">CÔNG CỤ THIẾT KẾ</p><h2>Tùy chỉnh thiệp</h2></div>
-          <div class="designer-tools" role="tablist" aria-label="Công cụ thiết kế">
-            <button type="button" class="designer-tool active" role="tab" aria-selected="true" data-editor-tab="content">Nội dung</button>
-            <button type="button" class="designer-tool" role="tab" aria-selected="false" data-editor-tab="style">Văn bản</button>
-            <button type="button" class="designer-tool" role="tab" aria-selected="false" data-editor-tab="image">Hình ảnh</button>
-            <button type="button" class="designer-tool" role="tab" aria-selected="false" data-editor-tab="background">Icon / Nền</button>
-            <button type="button" class="designer-tool" role="tab" aria-selected="false" data-editor-tab="size">Kích thước</button>
-          </div>
-          <div class="editor-controls">
+      ${figmaBanner("dễ dàng - nhanh chóng - theo phong cách của bạn", true)}
+      <section class="designer-figma-wrap">
+        <div class="designer-figma-tabs" role="tablist" aria-label="Công cụ thiết kế">
+          <button type="button" class="designer-figma-tab active" role="tab" aria-selected="true" data-editor-tab="content">✎ Text</button>
+          <button type="button" class="designer-figma-tab" role="tab" aria-selected="false" data-editor-tab="image">🖼 Image</button>
+          <button type="button" class="designer-figma-tab" role="tab" aria-selected="false" data-editor-tab="style">▢ Colors</button>
+          <button type="button" class="designer-figma-tab" role="tab" aria-selected="false" data-editor-tab="background">♡ Icon</button>
+          <button type="button" class="designer-figma-tab" role="tab" aria-selected="false" data-editor-tab="size">✉ Envelope</button>
+        </div>
+
+        <div class="designer-figma-editor">
+          <div class="designer-figma-editor-head">Invitation wording</div>
+          <div class="designer-figma-editor-body editor-controls" style="margin-top:0;">
             <div class="editor-panel active" data-editor-panel="content">
+              <label>Font chữ
+                <select id="fontChoice">
+                  <option value="script" ${designFont === "script" ? "selected" : ""}>Luxurious / Chữ viết</option>
+                  <option value="serif" ${designFont === "serif" ? "selected" : ""}>Playfair Display · Thanh lịch</option>
+                  <option value="sans" ${designFont === "sans" ? "selected" : ""}>DM Sans · Hiện đại</option>
+                </select>
+              </label>
               <label>Tên cô dâu - chú rể<input id="coupleName" value="${escapeHtml(designName)}" maxlength="28" /></label>
-              <label>Nội dung<input id="inviteText" value="${escapeHtml(designText)}" maxlength="60" /></label>
+              <label>Nội dung<input id="inviteText" value="${escapeHtml(designText)}" maxlength="60" placeholder="Nhập văn bản tại đây" /></label>
               <label>Ngày tổ chức<input id="eventDate" value="${escapeHtml(designDate)}" maxlength="24" /></label>
             </div>
-            <div class="editor-panel" data-editor-panel="style">
-              <label>Font chữ<select id="fontChoice"><option value="script" ${designFont === "script" ? "selected" : ""}>Chữ viết</option><option value="serif" ${designFont === "serif" ? "selected" : ""}>Thanh lịch</option><option value="sans" ${designFont === "sans" ? "selected" : ""}>Hiện đại</option></select></label>
-              <div class="editor-color"><span>Màu chữ</span><div class="swatches">
-                <button class="swatch ${designColor === "#bf7f8e" ? "active" : ""}" style="--swatch:#bf7f8e" data-color="#bf7f8e" type="button" aria-label="Hồng phấn"></button>
-                <button class="swatch ${designColor === "#b89a78" ? "active" : ""}" style="--swatch:#b89a78" data-color="#b89a78" type="button" aria-label="Nâu vàng"></button>
-                <button class="swatch ${designColor === "#b87979" ? "active" : ""}" style="--swatch:#b87979" data-color="#b87979" type="button" aria-label="Hồng đất"></button>
-                <button class="swatch ${designColor === "#987d9d" ? "active" : ""}" style="--swatch:#987d9d" data-color="#987d9d" type="button" aria-label="Tím khói"></button>
-                <button class="swatch ${designColor === "#c98678" ? "active" : ""}" style="--swatch:#c98678" data-color="#c98678" type="button" aria-label="Cam đất"></button>
-                <button class="swatch ${designColor === "#91a89b" ? "active" : ""}" style="--swatch:#91a89b" data-color="#91a89b" type="button" aria-label="Xanh sage"></button>
-                <button class="swatch ${designColor === "#b99a69" ? "active" : ""}" style="--swatch:#b99a69" data-color="#b99a69" type="button" aria-label="Vàng champagne"></button>
-              </div></div>
-            </div>
+
             <div class="editor-panel" data-editor-panel="image">
               <label>Thêm hình ảnh<input id="imageUpload" type="file" accept="image/*" /></label>
-              <p class="muted-copy">Ảnh được hiển thị trong bản xem trước của thiệp.</p>
+              <label>Khung thiệp có sẵn
+                <select id="frameChoice">
+                  <option value="none">Không khung</option>
+                  <option value="classic">Khung viền kép cổ điển</option>
+                  <option value="floral">Khung hoa văn DNT</option>
+                  <option value="minimal">Khung tối giản</option>
+                </select>
+              </label>
+              <p class="muted-copy">Ảnh và khung được hiển thị trực tiếp trong bản xem trước.</p>
             </div>
+
+            <div class="editor-panel" data-editor-panel="style">
+              <div class="editor-color">
+                <span>Màu chữ (Vòng thuần sắc &amp; Mã màu)</span>
+                <div class="swatches">
+                  <button class="swatch ${designColor === "#720002" ? "active" : ""}" style="--swatch:#720002" data-color="#720002" type="button" aria-label="Đỏ rượu"></button>
+                  <button class="swatch ${designColor === "#bf7f8e" ? "active" : ""}" style="--swatch:#bf7f8e" data-color="#bf7f8e" type="button" aria-label="Hồng phấn"></button>
+                  <button class="swatch ${designColor === "#b89a78" ? "active" : ""}" style="--swatch:#b89a78" data-color="#b89a78" type="button" aria-label="Nâu vàng"></button>
+                  <button class="swatch ${designColor === "#987d9d" ? "active" : ""}" style="--swatch:#987d9d" data-color="#987d9d" type="button" aria-label="Tím khói"></button>
+                  <button class="swatch ${designColor === "#91a89b" ? "active" : ""}" style="--swatch:#91a89b" data-color="#91a89b" type="button" aria-label="Xanh sage"></button>
+                </div>
+                <div class="color-wheel-row">
+                  <input type="color" id="textColorPicker" value="${designColor}" aria-label="Chọn màu chữ" />
+                  <input type="text" id="textColorHex" value="${designColor}" maxlength="7" aria-label="Mã màu chữ" />
+                </div>
+              </div>
+              <label style="margin-top:14px;">Màu nền thiệp
+                <select id="backgroundChoice">
+                  <option value="#fffefa" ${designBackground === "#fffefa" ? "selected" : ""}>Trắng kem</option>
+                  <option value="#fff3f4" ${designBackground === "#fff3f4" ? "selected" : ""}>Hồng phấn</option>
+                  <option value="#f1f3eb" ${designBackground === "#f1f3eb" ? "selected" : ""}>Xanh lá nhạt</option>
+                </select>
+              </label>
+              <div class="color-wheel-row">
+                <input type="color" id="bgColorPicker" value="${designBackground}" aria-label="Chọn màu nền thiệp" />
+                <input type="text" id="bgColorHex" value="${designBackground}" maxlength="7" aria-label="Mã màu nền thiệp" />
+              </div>
+            </div>
+
             <div class="editor-panel" data-editor-panel="background">
-              <label>Icon trang trí<select id="iconChoice"><option value="✿" ${designIcon === "✿" ? "selected" : ""}>Hoa</option><option value="♡" ${designIcon === "♡" ? "selected" : ""}>Trái tim</option><option value="❀" ${designIcon === "❀" ? "selected" : ""}>Hoa lá</option><option value="✦" ${designIcon === "✦" ? "selected" : ""}>Ngôi sao</option><option value="none" ${designIcon === "none" ? "selected" : ""}>Không dùng icon</option></select></label>
-              <label>Nền thiệp<select id="backgroundChoice"><option value="#fffefa" ${designBackground === "#fffefa" ? "selected" : ""}>Trắng kem</option><option value="#fff3f4" ${designBackground === "#fff3f4" ? "selected" : ""}>Hồng phấn</option><option value="#f1f3eb" ${designBackground === "#f1f3eb" ? "selected" : ""}>Xanh lá nhạt</option></select></label>
+              <div class="editor-color">
+                <span>Kéo thả icon vào thiệp (hoặc bấm để thêm)</span>
+                <div class="icon-palette" id="iconPalette">
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="♥">♥</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="💍">💍</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="🌸">🌸</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="🦋">🦋</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="🎀">🎀</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="✨">✨</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="👑">👑</button>
+                  <button type="button" class="drag-icon-item" draggable="true" data-icon="🥂">🥂</button>
+                </div>
+                <small class="muted-copy">Mẹo: Kéo icon trên thiệp để đổi vị trí, bấm đúp để xóa.</small>
+              </div>
             </div>
+
             <div class="editor-panel" data-editor-panel="size">
-              <label>Kích thước<select id="cardSize"><option value="portrait" ${designSize === "portrait" ? "selected" : ""}>10 × 15 cm · Đứng</option><option value="classic" ${designSize === "classic" ? "selected" : ""}>15 × 10 cm · Ngang</option><option value="square" ${designSize === "square" ? "selected" : ""}>15 × 15 cm · Vuông</option></select></label>
+              <label>Bố cục &amp; Kích thước thiệp
+                <select id="cardSize">
+                  <option value="portrait" ${designSize === "portrait" ? "selected" : ""}>Thiệp đứng (10 × 15 cm)</option>
+                  <option value="classic" ${designSize === "classic" ? "selected" : ""}>Thiệp ngang (15 × 10 cm)</option>
+                  <option value="landscape-wide" ${designSize === "landscape-wide" ? "selected" : ""}>Thiệp ngang rộng (20 × 10 cm)</option>
+                  <option value="square" ${designSize === "square" ? "selected" : ""}>Thiệp vuông (15 × 15 cm)</option>
+                </select>
+              </label>
+              <label>Mẫu thiệp đang chọn
+                <strong style="display:block;margin-top:6px;color:#720002;font-size:14px;">${escapeHtml(selectedProduct.name)}</strong>
+              </label>
             </div>
           </div>
         </div>
-        <div class="preview-panel">
-          <div class="preview-toolbar"><span>Mặt trước</span><div class="zoom-controls"><button type="button" id="zoomOut">−</button><span id="zoomLabel">100%</span><button type="button" id="zoomIn">+</button></div></div>
-          <div class="card-preview-wrap"><div class="card-preview ${designSize}" id="cardPreview" style="color:${designColor};background-color:${designBackground};--card-icon:'${designIcon === "none" ? "" : designIcon}'"><small>SAVE YOUR DAY</small><strong id="previewName">${escapeHtml(designName)}</strong><span id="previewText">${escapeHtml(designText)}</span><b id="previewDate">${escapeHtml(designDate)}</b><img class="uploaded-card-image" id="uploadedCardImage" alt="" hidden /></div></div>
-          <div class="preview-actions"><button class="ghost-button" type="button" id="previewDesign">Xem trước</button><button class="ghost-button" type="button" id="downloadDesign">Tải về</button></div>
+
+        <div class="designer-figma-canvas">
+          <div class="designer-figma-top-actions">
+            <div class="zoom-controls">
+              <button type="button" id="zoomOut">−</button>
+              <span id="zoomLabel">100%</span>
+              <button type="button" id="zoomIn">+</button>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <button class="designer-figma-link-btn" type="button" id="downloadDesign" style="font-size:20px;">Tải SVG</button>
+              <button class="designer-figma-link-btn" type="button" id="previewDesign">Preview</button>
+            </div>
+          </div>
+
+          <div class="designer-figma-stage">
+            <div class="card-preview ${designSize}" id="cardPreview" style="color:${designColor};background-color:${designBackground};--card-icon:'${designIcon === "none" ? "" : designIcon}'">
+              <small>D N T</small>
+              <strong id="previewName">${escapeHtml(designName)}</strong>
+              <span id="previewText">${escapeHtml(designText)}</span>
+              <b id="previewDate">${escapeHtml(designDate)}</b>
+              <img class="uploaded-card-image" id="uploadedCardImage" alt="" hidden />
+            </div>
+          </div>
+
+          <div class="designer-figma-bottom-actions">
+            <div class="designer-figma-order-inline">
+              <select id="quantity" aria-label="Số lượng"><option value="50">50 thiệp</option><option value="100" selected>100 thiệp</option><option value="150">150 thiệp</option><option value="200">200 thiệp</option></select>
+              <select id="paper" aria-label="Chất liệu"><option value="0">Canson 300gsm</option><option value="80000">Giấy mỹ thuật +80.000đ</option></select>
+              <select id="finish" aria-label="Hoàn thiện"><option value="0">Phủ mờ</option><option value="120000">Ép kim +120.000đ</option><option value="180000">Ép nhũ +180.000đ</option></select>
+              <strong id="totalPrice" style="color:#720002;font-size:16px;padding:0 6px;">690.000đ</strong>
+            </div>
+            <div style="display:flex;gap:14px;align-items:center;">
+              <button class="designer-figma-link-btn" type="button" id="saveDesign">Save</button>
+              <button class="designer-figma-add-btn" type="button" id="addCart">Add to cart</button>
+            </div>
+          </div>
+
           <dialog class="design-preview-dialog" id="previewDialog"><button class="preview-dialog-close" type="button" id="closePreview" aria-label="Đóng">×</button><div class="preview-modal-content"></div></dialog>
         </div>
-        <aside class="order-panel">
-          <p class="eyebrow">MẪU THIỆP</p><h3>${selectedProduct.name}</h3>
-          <label>Số lượng<select id="quantity"><option value="50">50 thiệp</option><option value="100" selected>100 thiệp</option><option value="150">150 thiệp</option><option value="200">200 thiệp</option></select></label>
-          <label>Chất liệu<select id="paper"><option value="0">Canson 300gsm</option><option value="80000">Giấy mỹ thuật +80.000đ</option></select></label>
-          <label>Hoàn thiện<select id="finish"><option value="0">Phủ mờ</option><option value="120000">Ép kim +120.000đ</option><option value="180000">Ép nhũ +180.000đ</option></select></label>
-          <div class="price-line"><span>Tổng dự kiến</span><strong id="totalPrice">690.000đ</strong></div>
-          <button class="add-cart-button" type="button" id="addCart">Thêm vào giỏ hàng</button>
-          <button class="ghost-button" type="button" id="saveDesign" style="width:100%;margin-top:10px">Lưu thiệp</button>
-        </aside>
       </section>
-      ${recommendationsSection(selectedProduct, "Mẫu thiệp tương tự", "Các thiết kế có cùng chủ đề, phong cách hoặc màu sắc")}
-    </section>`;
+    </section>
+  `;
 }
 
 function guidePage() {
-  return `<section class="page"><div class="page-heading"><p class="eyebrow">SAVE YOUR DAY</p><h1>Hướng Dẫn Sử Dụng</h1><p>Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn.</p></div><section class="how-section"><div class="steps"><article><span>01</span><h3>Bắt đầu thiết kế</h3><p>Nhấn nút tạo thiệp trên thanh menu để bắt đầu sáng tạo thiệp của bạn.</p><a class="text-button" href="#designer">Bắt đầu thiết kế</a></article><article><span>02</span><h3>Chọn mẫu và tùy chỉnh</h3><p>Chọn mẫu thiệp yêu thích, sau đó chỉnh sửa văn bản, hình ảnh, màu sắc theo ý thích.</p><a class="text-button" href="#collections">Chọn mẫu</a></article><article><span>03</span><h3>Lưu và đặt hàng</h3><p>Sau khi hoàn tất, nhấn “Lưu thiệp” hoặc “Thêm vào giỏ hàng” để tiếp tục thanh toán.</p><a class="text-button" href="#cart">Lưu và đặt hàng</a></article></div><p class="auth-note" style="text-align:center;margin-top:24px;font-style:italic">Choose your love and love your choice</p></section></section>`;
+  return `<section class="page">${figmaBanner("Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn")}<section class="how-section"><div class="steps"><article><span>01</span><h3>Bắt đầu thiết kế</h3><p>Nhấn nút tạo thiệp trên thanh menu để bắt đầu sáng tạo thiệp của bạn.</p><a class="text-button" href="#designer">Bắt đầu thiết kế</a></article><article><span>02</span><h3>Chọn mẫu và tùy chỉnh</h3><p>Chọn mẫu thiệp yêu thích, sau đó chỉnh sửa văn bản, hình ảnh, màu sắc theo ý thích.</p><a class="text-button" href="#collections">Chọn mẫu</a></article><article><span>03</span><h3>Lưu và đặt hàng</h3><p>Sau khi hoàn tất, nhấn “Save” hoặc “Add to cart” để tiếp tục thanh toán.</p><a class="text-button" href="#cart">Lưu và đặt hàng</a></article></div></section></section>`;
 }
 
 function chatboxPage() {
   return `
     <section class="page">
-      <div class="page-heading">
-        <p class="eyebrow">SAVE YOUR DAY · DNT</p>
-        <h1>Chat Cùng Trợ Lý</h1>
-        <p>Hàng trăm mẫu thiệp thiết kế sẵn, dễ dàng tùy chỉnh theo phong cách của bạn</p>
-      </div>
-      <section class="chatbox-shell">
-        <div class="chatbox-messages" id="chatboxMessages">
-          <div class="chat-bubble bot">
-            <span class="chat-avatar">DNT</span>
-            <div class="chat-text">Xin chào! Mình là trợ lý của <strong>DNT</strong>. Bạn cần mình hỗ trợ gì hôm nay?</div>
+      ${figmaBanner("Trợ lý tư vấn thiết kế & đặt in thiệp DNT")}
+      <section class="chat-figma-wrap">
+        <div class="chat-figma-box">
+          <div class="chat-figma-side">
+            <div class="chat-figma-bot-head">
+              <img src="assets/figma/bot-avatar.png" alt="DNT Bot" />
+              <div>
+                <strong style="color:#720002;font-size:18px;display:block;">DNT</strong>
+                <small style="color:#2b8a3e;font-weight:700;">● Online</small>
+              </div>
+            </div>
+            <button type="button" class="chat-figma-chip" data-chat-prompt="Bạn cần DNT hỗ trợ ?">Bạn cần DNT hỗ trợ ?</button>
+            <button type="button" class="chat-figma-chip" data-chat-prompt="Hướng dẫn sử dụng ?">Hướng dẫn sử dụng ?</button>
+            <button type="button" class="chat-figma-chip" data-chat-prompt="Kiểm tra đơn hàng ?">Kiểm tra đơn hàng ?</button>
+          </div>
+          <div class="chat-figma-main">
+            <div class="chat-figma-msgs" id="chatboxMessages">
+              <div class="chat-bubble bot">
+                <span class="chat-avatar">DNT</span>
+                <div class="chat-text">Xin chào! Mình là trợ lý của <strong>DNT</strong>. Bạn cần mình hỗ trợ gì hôm nay?</div>
+              </div>
+            </div>
+            <form class="chat-figma-form" id="chatboxForm">
+              <input id="chatboxInput" type="text" placeholder="Xin chào DNT..." autocomplete="off" required />
+              <button class="chat-figma-send" type="submit" aria-label="Gửi">➤</button>
+            </form>
           </div>
         </div>
-        <div class="chat-quick-replies">
-          <button type="button" class="chat-chip" data-chat-prompt="Hướng dẫn thiết kế">Hướng dẫn thiết kế</button>
-          <button type="button" class="chat-chip" data-chat-prompt="Theo dõi đơn hàng">Theo dõi đơn hàng</button>
-          <button type="button" class="chat-chip" data-chat-prompt="Câu hỏi khác">Câu hỏi khác</button>
-        </div>
-        <form class="chatbox-form" id="chatboxForm">
-          <input id="chatboxInput" type="text" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" required />
-          <button class="primary-button" type="submit">Gửi</button>
-        </form>
       </section>
     </section>
   `;
@@ -376,48 +527,49 @@ function authPage(mode) {
   const recovery = mode === "recovery";
   const register = mode === "register";
   const reset = mode === "reset";
-  const title = recovery ? "Khôi phục mật khẩu" : register ? "Tạo tài khoản" : reset ? "Đặt mật khẩu mới" : "Đăng nhập";
-  const subtitle = recovery ? "Nhập email để nhận liên kết đặt lại mật khẩu." : register ? "Tạo tài khoản để lưu và quản lý thiệp mời." : reset ? "Chọn mật khẩu mới cho tài khoản của bạn." : "Đăng nhập để tiếp tục thiết kế thiệp theo phong cách của bạn.";
-  return `<section class="auth-layout"><div class="auth-art"><div class="mini-card"><small>SAVE YOUR DAY</small><strong>M &amp; A</strong><small>12 · 12 · 2026</small></div></div><div class="auth-card"><p class="eyebrow">SAVE YOUR DAY</p><h1>${title}</h1><p>${subtitle}</p>
+  const title = recovery ? "QUÊN MẬT KHẨU" : register ? "TẠO TÀI KHOẢN" : reset ? "ĐẶT MẬT KHẨU MỚI" : "ĐĂNG NHẬP";
+  const subtitle = recovery ? "Nhập email hoặc số điện thoại để nhận mã xác thực." : register ? "Tạo tài khoản DNT để lưu thiết kế và đặt in thiệp." : reset ? "Chọn mật khẩu mới cho tài khoản của bạn." : "Đăng nhập DNT để tiếp tục thiết kế thiệp theo phong cách của bạn.";
+  return `<section class="auth-layout" style="background:#f8eae2;"><div class="auth-art"><div class="mini-card" style="color:#720002;"><small>D N T</small><strong>M &amp; A</strong><small>12 · 12 · 2026</small></div></div><div class="auth-card"><p class="eyebrow" style="color:#720002;">D N T</p><h1 style="color:#720002;">${title}</h1><p>${subtitle}</p>
     <form id="authForm" data-mode="${mode}">
-      ${register ? `<label class="form-field">Họ và tên<input id="authName" type="text" required autocomplete="name" placeholder="Nguyễn Văn A" /></label>` : ""}
-      ${reset ? "" : `<label class="form-field">Email<input id="authEmail" type="email" required autocomplete="email" placeholder="ban@example.com" /></label>`}
-      ${register ? `<label class="form-field">Số điện thoại<input id="authPhone" type="tel" pattern="[0-9+() .-]{9,18}" autocomplete="tel" placeholder="0901 234 567" /></label>` : ""}
-      ${reset ? `<label class="form-field">Mật khẩu mới<input id="authPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" /></label><label class="form-field">Xác nhận mật khẩu<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" /></label>` : !recovery ? `<label class="form-field">Mật khẩu<input id="authPassword" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Tối thiểu 8 ký tự" /></label>` : ""}
-      ${register ? `<label class="form-field">Xác nhận mật khẩu<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /></label>` : ""}
-      ${!recovery && !register && !reset ? `<div class="form-options"><span></span><a href="#recovery">Quên mật khẩu?</a></div>` : ""}
-      <button class="primary-button" type="submit" id="authSubmit">${recovery ? "Gửi liên kết đặt lại" : reset ? "Cập nhật mật khẩu" : register ? "Đăng ký" : "Đăng nhập"}</button>
+      ${register ? `<label class="form-field">HỌ VÀ TÊN<input id="authName" type="text" required autocomplete="name" placeholder="Nguyễn Văn A" /></label>` : ""}
+      ${reset ? "" : `<label class="form-field">EMAIL<input id="authEmail" type="email" required autocomplete="email" placeholder="ban@example.com" /></label>`}
+      ${register ? `<label class="form-field">SỐ ĐIỆN THOẠI<input id="authPhone" type="tel" pattern="[0-9+() .-]{9,18}" autocomplete="tel" placeholder="0901 234 567" required /></label>` : ""}
+      ${register ? `<label class="form-field">ĐỊA CHỈ NHẬN HÀNG<input id="authAddress" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện" required /></label>` : ""}
+      ${reset ? `<label class="form-field">MẬT KHẨU MỚI<input id="authPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" /></label><label class="form-field">XÁC NHẬN MẬT KHẨU<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" /></label>` : !recovery ? `<label class="form-field">MẬT KHẨU<input id="authPassword" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Tối thiểu 8 ký tự" /></label>` : ""}
+      ${register ? `<label class="form-field">XÁC NHẬN MẬT KHẨU<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /></label>` : ""}
+      ${!recovery && !register && !reset ? `<div class="form-options"><span></span><a href="#recovery" style="color:#720002;">QUÊN MẬT KHẨU?</a></div>` : ""}
+      <button class="primary-button" type="submit" id="authSubmit" style="background:#720002;">${recovery ? "Gửi mã xác thực" : reset ? "Cập nhật mật khẩu" : register ? "ĐĂNG KÝ" : "ĐĂNG NHẬP"}</button>
     </form>
-    ${register ? `<p class="switch">Đã có tài khoản? <a href="#login">Đăng nhập</a></p>` : recovery || reset ? `<p class="switch">Bạn đã nhớ mật khẩu? <a href="#login">Đăng nhập ngay</a></p>` : `<p class="switch">Chưa có tài khoản? <a href="#register">Đăng ký</a></p>`}
-    <p class="auth-note">${recovery ? "Chức năng đặt lại mật khẩu cần cấu hình nhà cung cấp gửi email." : "Tài khoản được lưu an toàn trên máy chủ MySQL. Google/Facebook cần cấu hình OAuth riêng."}</p>
+    ${register ? `<p class="switch">Đã có tài khoản? <a href="#login" style="color:#720002;">Đăng nhập</a></p>` : recovery || reset ? `<p class="switch">Bạn đã nhớ mật khẩu? <a href="#login" style="color:#720002;">Đăng nhập ngay</a></p>` : `<p class="switch">Chưa có tài khoản? <a href="#register" style="color:#720002;">Đăng ký</a></p>`}
+    <p class="auth-note">${recovery ? "Chức năng đặt lại mật khẩu cần cấu hình nhà cung cấp gửi email." : "Tài khoản được lưu an toàn trên máy chủ MySQL. Google OAuth chưa được kết nối."}</p>
   </div></section>`;
 }
 
 function authPopupPage(mode) {
   const register = mode === "register";
-  return `<section class="auth-popup">
-    <p class="eyebrow">SAVE YOUR DAY</p>
-    <h2 id="authDialogTitle">${register ? "Tạo tài khoản" : "Chào mừng trở lại"}</h2>
-    <p class="auth-popup-subtitle">${register ? "Lưu mẫu thiệp và quản lý đơn hàng của bạn." : "Đăng nhập để tiếp tục với những mẫu thiệp yêu thích."}</p>
+  return `<section class="auth-popup auth-popup-dnt">
+    <img class="auth-popup-flower" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+    <div class="auth-popup-brand"><img src="logo-dnt.png" alt="DNT" /></div>
+    <h2 id="authDialogTitle">${register ? "TẠO TÀI KHOẢN" : "ĐĂNG NHẬP"}</h2>
+    <p class="auth-popup-subtitle">${register ? "Tạo tài khoản DNT để lưu thiết kế và đặt in thiệp." : "Đăng nhập DNT để tiếp tục với những mẫu thiệp yêu thích."}</p>
     <div class="auth-mode-switch" role="tablist" aria-label="Chọn đăng nhập hoặc đăng ký">
       <button type="button" role="tab" data-auth-mode="login" aria-selected="${!register}">Đăng nhập</button>
       <button type="button" role="tab" data-auth-mode="register" aria-selected="${register}">Đăng ký</button>
     </div>
+    <form id="authForm" data-mode="${register ? "register" : "login"}">
+      ${register ? `<label class="form-field">HỌ VÀ TÊN<input id="authName" type="text" required autocomplete="name" placeholder="Nguyễn Văn A" /></label>` : ""}
+      <label class="form-field">${register ? "EMAIL" : "EMAIL / SỐ ĐIỆN THOẠI"}<input id="authEmail" type="email" required autocomplete="email" placeholder="ngvana@gmail.com" /></label>
+      ${register ? `<label class="form-field">SỐ ĐIỆN THOẠI<input id="authPhone" type="tel" pattern="0[0-9]{9,10}" autocomplete="tel" placeholder="09xxxxxxxx" required /></label>` : ""}
+      ${register ? `<label class="form-field">ĐỊA CHỈ NHẬN HÀNG<input id="authAddress" type="text" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện" required /></label>` : ""}
+      <label class="form-field">MẬT KHẨU<input id="authPassword" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Tối thiểu 8 ký tự" /></label>
+      ${register ? `<label class="form-field">XÁC NHẬN MẬT KHẨU<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /></label>` : `<div class="form-options"><label><input type="checkbox" /> Ghi nhớ đăng nhập</label><a href="dangnhap.html#forgot">QUÊN MẬT KHẨU?</a></div>`}
+      <button class="primary-button" type="submit">${register ? "ĐĂNG KÝ" : "ĐĂNG NHẬP"}</button>
+    </form>
+    <div class="auth-divider"><span>HOẶC</span></div>
     <div class="auth-social-buttons">
-      <button type="button" class="auth-social-button" data-social-provider="google"><span class="google-mark" aria-hidden="true">G</span><span>Tiếp tục với Google</span></button>
-      <button type="button" class="auth-social-button" data-social-provider="facebook"><span class="facebook-mark" aria-hidden="true">f</span><span>Tiếp tục với Facebook</span></button>
+      <button type="button" class="auth-social-button" data-social-provider="google"><span class="google-mark" aria-hidden="true">G</span><span>Đăng nhập thông qua Google</span></button>
     </div>
     <p class="auth-social-note" id="authSocialNote" aria-live="polite"></p>
-    <div class="auth-divider"><span>hoặc bằng email</span></div>
-    <form id="authForm" data-mode="${register ? "register" : "login"}">
-      ${register ? `<label class="form-field">Họ và tên<input id="authName" type="text" required autocomplete="name" placeholder="Nguyễn Văn A" /></label>` : ""}
-      <label class="form-field">Email<input id="authEmail" type="email" required autocomplete="email" placeholder="ban@example.com" /></label>
-      ${register ? `<label class="form-field">Số điện thoại<input id="authPhone" type="tel" pattern="[0-9+() .-]{9,18}" autocomplete="tel" placeholder="0901 234 567" /></label>` : ""}
-      <label class="form-field">Mật khẩu<input id="authPassword" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Tối thiểu 8 ký tự" /></label>
-      ${register ? `<label class="form-field">Xác nhận mật khẩu<input id="authConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Nhập lại mật khẩu" /></label>` : `<div class="form-options"><label><input type="checkbox" /> Ghi nhớ đăng nhập</label><a href="#recovery">Quên mật khẩu?</a></div>`}
-      <button class="primary-button" type="submit">${register ? "Tạo tài khoản" : "Đăng nhập"}</button>
-    </form>
-    <p class="auth-note">Đăng nhập email/mật khẩu cần chạy máy chủ Node.js và MySQL. Google/Facebook cần OAuth app, thông tin xác thực và callback URL; chưa được kết nối.</p>
   </section>`;
 }
 
@@ -505,21 +657,129 @@ function savedPage() {
     if (savedFilter === "favorite") return item.favorite;
     return true;
   });
-  const cards = visible.map(({ item, index }) => `<article class="saved-item"><div class="mini-card" style="color:${/^#[0-9a-f]{6}$/i.test(item.color || "") ? item.color : "#bf7f8e"};background-color:${/^#[0-9a-f]{6}$/i.test(item.background || "") ? item.background : "#fffefa"}"><small>${escapeHtml(item.productName || "THIỆP MỜI")}</small><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.date)}</small></div><div class="saved-status">${escapeHtml(item.status || "Đã lưu")}</div><div class="saved-actions"><button class="ghost-button" type="button" data-favorite="${index}" aria-pressed="${Boolean(item.favorite)}">${item.favorite ? "♥ Yêu thích" : "♡ Yêu thích"}</button><button class="ghost-button" type="button" data-edit="${index}">Chỉnh sửa</button><button class="ghost-button" type="button" data-remove-saved="${index}">Xóa</button></div></article>`).join("");
-  return `<section class="page"><div class="page-heading"><p class="eyebrow">SAVE YOUR DAY</p><h1>Thiệp Đã Lưu</h1><p>Những mẫu thiệp bạn đã lưu để tham khảo và chỉnh sửa.</p></div><div class="saved-layout"><div class="saved-filters" role="group" aria-label="Lọc thiệp đã lưu"><button type="button" class="${savedFilter === "all" ? "active" : ""}" data-saved-filter="all">Tất cả</button><button type="button" class="${savedFilter === "editing" ? "active" : ""}" data-saved-filter="editing">Đang chỉnh sửa</button><button type="button" class="${savedFilter === "favorite" ? "active" : ""}" data-saved-filter="favorite">Mẫu yêu thích</button></div>${cards ? `<div class="saved-grid">${cards}</div>` : `<div class="empty-state"><h2>${saved.length ? "Chưa có thiệp trong mục này" : "Chưa có thiệp nào được lưu"}</h2><p>Thiết kế thiệp và lưu lại để tham khảo hoặc chỉnh sửa.</p><a class="primary-button" href="#designer" style="margin-top:20px">Tạo thiệp</a></div>`}</div></section>`;
+  const cards = visible.map(({ item, index }) => `<article class="saved-item"><div class="mini-card" style="color:${/^#[0-9a-f]{6}$/i.test(item.color || "") ? item.color : "#720002"};background-color:${/^#[0-9a-f]{6}$/i.test(item.background || "") ? item.background : "#fffefa"}"><small>${escapeHtml(item.productName || "THIỆP MỜI")}</small><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.date)}</small></div><div class="saved-status">${escapeHtml(item.status || "Đã lưu")}</div><div class="saved-actions"><button class="ghost-button" type="button" data-favorite="${index}" aria-pressed="${Boolean(item.favorite)}">${item.favorite ? "♥ Yêu thích" : "♡ Yêu thích"}</button><button class="ghost-button" type="button" data-edit="${index}">Chỉnh sửa</button><button class="ghost-button" type="button" data-remove-saved="${index}">Xóa</button></div></article>`).join("");
+  return `<section class="page">${figmaBanner("Những mẫu thiệp bạn đã lưu để tham khảo và chỉnh sửa")}<div class="saved-layout"><div class="saved-filters" role="group" aria-label="Lọc thiệp đã lưu"><button type="button" class="${savedFilter === "all" ? "active" : ""}" data-saved-filter="all">Tất cả</button><button type="button" class="${savedFilter === "editing" ? "active" : ""}" data-saved-filter="editing">Đang chỉnh sửa</button><button type="button" class="${savedFilter === "favorite" ? "active" : ""}" data-saved-filter="favorite">Mẫu yêu thích</button></div>${cards ? `<div class="saved-grid">${cards}</div>` : `<div class="empty-state"><h2>${saved.length ? "Chưa có thiệp trong mục này" : "Chưa có thiệp nào được lưu"}</h2><p>Thiết kế thiệp và lưu lại để tham khảo hoặc chỉnh sửa.</p><a class="primary-button" href="#designer" style="margin-top:20px">Tạo thiệp</a></div>`}</div></section>`;
 }
 
 function cartPage() {
-  if (!cart.length) return `<section class="page"><div class="page-heading"><p class="eyebrow">ĐƠN HÀNG</p><h1>Giỏ Hàng</h1><p>Kiểm tra lại đơn hàng của bạn trước khi thanh toán nhé!</p></div><div class="cart-layout"><div class="empty-state" style="grid-column:1/-1"><h2>Giỏ hàng đang trống</h2><p>Chọn một mẫu thiệp để bắt đầu thiết kế.</p><a class="primary-button" href="#collections" style="margin-top:20px">Xem bộ sưu tập</a></div></div>${recommendationsSection(null, "Có thể bạn cũng thích", "Các mẫu thiệp được yêu thích")}</section>`;
+  if (!cart.length) {
+    return `<section class="page">${figmaBanner("Những thiết kế bạn đã chọn")}<div class="commerce-figma-wrap"><h2 class="commerce-figma-title">Giỏ Hàng</h2><div class="empty-state"><h2>Giỏ hàng đang trống</h2><p>Chọn một mẫu thiệp để bắt đầu thiết kế.</p><a class="commerce-pay-btn" href="#collections" style="width:auto;padding:0 24px;margin-top:16px">Xem mẫu thiệp</a></div></div></section>`;
+  }
   const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
-  return `<section class="page"><div class="page-heading"><p class="eyebrow">ĐƠN HÀNG</p><h1>Giỏ Hàng</h1><p>Kiểm tra lại đơn hàng của bạn trước khi thanh toán nhé!</p></div><div class="cart-layout"><div class="cart-list">${cart.map((item, index) => `<article class="cart-item"><div class="cart-thumb" style="color:${escapeHtml(item.color || "#bf7f8e")}">${escapeHtml(item.coupleName || item.name)}</div><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.coupleName || "")} · ${escapeHtml(item.paper || "")} · ${escapeHtml(item.finish || "")}</p><label class="cart-quantity">Số lượng<select data-cart-quantity="${index}">${[50,100,150,200].map((quantity) => `<option value="${quantity}" ${Number(item.quantity) === quantity ? "selected" : ""}>${quantity} thiệp</option>`).join("")}</select></label><strong>${formatVnd(item.total)}</strong></div><button class="ghost-button" type="button" data-remove-cart="${index}">Xóa</button></article>`).join("")}</div><aside class="cart-summary"><h2>Tổng đơn hàng</h2><div class="summary-row"><span>Tạm tính</span><strong>${formatVnd(subtotal)}</strong></div><div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div><div class="summary-row total"><span>Tổng cộng</span><span>${formatVnd(subtotal)}</span></div><a class="primary-button" href="#checkout" style="width:100%;justify-content:center;margin-top:18px">Tiến hành thanh toán →</a></aside></div>${recommendationsSection(null, "Có thể bạn cũng thích", "Dựa trên các mẫu thiệp bạn đã xem")}</section>`;
+  return `
+    <section class="page">
+      ${figmaBanner("Những thiết kế bạn đã chọn")}
+      <div class="commerce-figma-wrap">
+        <h2 class="commerce-figma-title">Giỏ Hàng</h2>
+        <div class="commerce-figma-grid">
+          <div>
+            <div class="commerce-table-head">
+              <span>Sản phẩm (${cart.length})</span>
+              <span>Giá tiền</span>
+              <span>Số lượng</span>
+              <span>Tổng giá</span>
+              <button type="button" id="clearCartBtn" title="Xóa tất cả" style="background:none;border:0;color:#fff;cursor:pointer;font-size:16px;">🗑</button>
+            </div>
+            <div class="commerce-table-body">
+              ${cart.map((item, index) => {
+                const matched = products.find((p) => p.name === item.name);
+                const thumb = item.imageData || matched?.image || "assets/figma/cart-1.png";
+                return `
+                  <article class="commerce-row">
+                    <div class="commerce-prod">
+                      <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" />
+                      <div>
+                        <strong style="display:block;font-size:14px;">${escapeHtml(item.name)}</strong>
+                        <small style="color:var(--muted);">${escapeHtml(item.coupleName || "")} · ${escapeHtml(item.paper || "")}</small>
+                      </div>
+                    </div>
+                    <span>${formatVnd(item.unitPrice || 3200)}</span>
+                    <div class="commerce-qty">
+                      <button type="button" data-cart-step="${index}" data-delta="-50">−</button>
+                      <span>${item.quantity}</span>
+                      <button type="button" data-cart-step="${index}" data-delta="50">+</button>
+                    </div>
+                    <span class="commerce-price-red">${formatVnd(item.total)}</span>
+                    <button type="button" data-remove-cart="${index}" title="Xóa" style="background:none;border:0;color:#720002;cursor:pointer;font-size:16px;">🗑</button>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <aside class="commerce-summary-card">
+            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(subtotal)}</strong></div>
+            <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
+            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(subtotal)}</span></div>
+            <a class="commerce-pay-btn" href="#checkout">Thanh toán</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  `;
 }
 
 function checkoutPage() {
-  if (!cart.length) return `<section class="page"><div class="page-heading"><p class="eyebrow">THANH TOÁN</p><h1>Giỏ hàng đang trống</h1></div><div class="saved-layout"><a class="primary-button" href="#collections">Chọn mẫu thiệp</a></div></section>`;
+  if (!cart.length) return `<section class="page">${figmaBanner("Những thiết kế bạn đã chọn")}<div class="commerce-figma-wrap"><h2 class="commerce-figma-title">Giỏ hàng đang trống</h2><a class="commerce-pay-btn" href="#collections" style="width:auto;padding:0 24px;">Chọn mẫu thiệp</a></div></section>`;
   const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
   const profile = currentSession || {};
-  return `<section class="page"><div class="page-heading"><p class="eyebrow">THANH TOÁN</p><h1>Thanh Toán</h1><p>Vui lòng kiểm tra thông tin và chọn phương thức thanh toán phù hợp</p></div><div class="checkout-steps"><span class="step active">1. Thông tin nhận hàng</span><span class="step active">2. Thanh toán</span><span class="step">3. Xác nhận đơn hàng</span></div><div class="checkout-layout"><form class="checkout-form" id="checkoutForm"><h2>Thông tin nhận hàng</h2>${currentUser ? `<p class="signed-in-note">Đang đặt hàng với tài khoản <strong>${escapeHtml(currentUser)}</strong> · <a href="#account">Quản lý tài khoản</a></p>` : `<p class="signed-in-note">Cần đăng nhập trước khi đặt hàng. <a href="#login" data-auth-redirect="checkout">Đăng nhập</a> · <a href="#register" data-auth-redirect="checkout">Đăng ký</a></p>`}<div class="form-grid"><label class="form-field">Họ và tên<input id="checkoutName" required autocomplete="name" value="${escapeHtml(profile.full_name || profile.name || "")}" placeholder="Nguyễn Văn A" /></label><label class="form-field">Số điện thoại<input id="checkoutPhone" type="tel" required pattern="[0-9+() .-]{9,18}" autocomplete="tel" value="${escapeHtml(profile.phone || "")}" placeholder="0901 234 567" /></label><label class="form-field wide">Email<input id="checkoutEmail" type="email" required autocomplete="email" value="${escapeHtml(currentUser || "")}" placeholder="ban@example.com" /></label><label class="form-field wide">Địa chỉ nhận hàng<textarea id="checkoutAddress" required autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện"></textarea></label><label class="form-field wide">Ghi chú (tùy chọn)<input id="checkoutNote" type="text" placeholder="Thời gian nhận hàng, lưu ý cho đơn vị giao hàng..." /></label></div><h2 class="payment-heading">Phương thức thanh toán</h2><div class="payment-methods"><label class="payment-option"><input type="radio" name="paymentMethod" value="bank_transfer" checked /><span>Chuyển khoản ngân hàng (VietQR)</span><small>Miễn phí</small></label><label class="payment-option"><input type="radio" name="paymentMethod" value="ewallet" /><span>Ví điện tử (MoMo / ZaloPay / VNPay)</span><small>Miễn phí</small></label><label class="payment-option"><input type="radio" name="paymentMethod" value="card" /><span>Thẻ tín dụng / ghi nợ (VISA / Mastercard)</span><small>Miễn phí</small></label><label class="payment-option"><input type="radio" name="paymentMethod" value="cod" /><span>Thanh toán khi nhận hàng (COD)</span><small>+10.000đ</small></label></div><p class="payment-warning">Đơn tạo mới sẽ ở trạng thái <strong>chờ thanh toán</strong> cho đến khi hệ thống xác nhận giao dịch.</p><button class="primary-button" type="submit" style="width:100%;justify-content:center;height:50px">Đặt hàng ngay →</button></form><aside class="cart-summary"><h2>Đơn hàng của bạn</h2><div class="summary-row"><span>${cart.length} mẫu thiệp</span><strong>${formatVnd(subtotal)}</strong></div><div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div><div class="summary-row total"><span>Tổng cộng</span><span>${formatVnd(subtotal)}</span></div></aside></div></section>`;
+  return `
+    <section class="page">
+      ${figmaBanner("Những thiết kế bạn đã chọn")}
+      <div class="commerce-figma-wrap">
+        <h2 class="commerce-figma-title">Thanh Toán</h2>
+        <form class="commerce-figma-grid" id="checkoutForm">
+          <div>
+            <div class="checkout-addr-card">
+              <h3 style="margin:0 0 14px;font-size:16px;color:#49363b;">📍 Địa chỉ giao hàng</h3>
+              <div class="form-grid">
+                <label class="form-field">Họ và tên<input id="checkoutName" required autocomplete="name" value="${escapeHtml(profile.full_name || profile.name || "")}" placeholder="Nguyễn Văn A" /></label>
+                <label class="form-field">Số điện thoại<input id="checkoutPhone" type="tel" required pattern="[0-9+() .-]{9,18}" autocomplete="tel" value="${escapeHtml(profile.phone || "")}" placeholder="0901 234 567" /></label>
+                <label class="form-field wide">Email<input id="checkoutEmail" type="email" required autocomplete="email" value="${escapeHtml(currentUser || "")}" placeholder="ban@example.com" /></label>
+                <label class="form-field wide">Địa chỉ nhận hàng<textarea id="checkoutAddress" required autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện">${escapeHtml(profile.address || "")}</textarea></label>
+              </div>
+              <div class="payment-methods" style="margin-top:12px;">
+                <label class="payment-option"><input type="radio" name="paymentMethod" value="bank_transfer" checked /><span>Chuyển khoản ngân hàng (VietQR)</span><small>Miễn phí</small></label>
+                <label class="payment-option"><input type="radio" name="paymentMethod" value="cod" /><span>Thanh toán khi nhận hàng (COD)</span><small>Miễn phí</small></label>
+              </div>
+              <p class="payment-warning">Đơn tạo mới sẽ ở trạng thái <strong>chờ thanh toán</strong> cho đến khi hệ thống xác nhận giao dịch.</p>
+            </div>
+
+            <div class="commerce-table-head" style="grid-template-columns:2.4fr 1fr 1fr 1fr;">
+              <span>Sản phẩm (${cart.length})</span>
+              <span>Giá tiền</span>
+              <span>Số lượng</span>
+              <span>Tổng giá</span>
+            </div>
+            <div class="commerce-table-body">
+              ${cart.map((item) => {
+                const matched = products.find((p) => p.name === item.name);
+                const thumb = item.imageData || matched?.image || "assets/figma/cart-1.png";
+                return `
+                  <div class="commerce-row" style="grid-template-columns:2.4fr 1fr 1fr 1fr;">
+                    <div class="commerce-prod">
+                      <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" />
+                      <strong>${escapeHtml(item.name)}</strong>
+                    </div>
+                    <span>${formatVnd(item.unitPrice || 3200)}</span>
+                    <span>x${item.quantity}</span>
+                    <span class="commerce-price-red">${formatVnd(item.total)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <aside class="commerce-summary-card">
+            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(subtotal)}</strong></div>
+            <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
+            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(subtotal)}</span></div>
+            <button class="commerce-pay-btn" type="submit">Thanh toán</button>
+          </aside>
+        </form>
+      </div>
+    </section>
+  `;
 }
 
 function orderCompletePage() {
@@ -574,16 +834,91 @@ function bindDesigner() {
     document.querySelectorAll("[data-editor-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.editorPanel === tab.dataset.editorTab));
   }));
   document.querySelectorAll(".swatch").forEach((swatch) => swatch.addEventListener("click", () => {
-    document.querySelector(".swatch.active")?.classList.remove("active"); swatch.classList.add("active"); cardPreview.style.color = swatch.dataset.color;
+    document.querySelector(".swatch.active")?.classList.remove("active");
+    swatch.classList.add("active");
+    cardPreview.style.color = swatch.dataset.color;
+    const p = document.querySelector("#textColorPicker");
+    const h = document.querySelector("#textColorHex");
+    if (p) p.value = swatch.dataset.color;
+    if (h) h.value = swatch.dataset.color;
   }));
-  document.querySelector("#iconChoice")?.addEventListener("change", (e) => {
-    cardPreview.style.setProperty("--card-icon", e.target.value === "none" ? "''" : `'${e.target.value}'`);
+  const textColorPicker = document.querySelector("#textColorPicker");
+  const textColorHex = document.querySelector("#textColorHex");
+  textColorPicker?.addEventListener("input", (e) => {
+    cardPreview.style.color = e.target.value;
+    if (textColorHex) textColorHex.value = e.target.value;
+  });
+  textColorHex?.addEventListener("input", (e) => {
+    if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+      cardPreview.style.color = e.target.value;
+      if (textColorPicker) textColorPicker.value = e.target.value;
+    }
   });
   document.querySelector("#backgroundChoice")?.addEventListener("change", (e) => {
     cardPreview.style.backgroundColor = e.target.value;
+    const bp = document.querySelector("#bgColorPicker");
+    const bh = document.querySelector("#bgColorHex");
+    if (bp) bp.value = e.target.value;
+    if (bh) bh.value = e.target.value;
+  });
+  const bgColorPicker = document.querySelector("#bgColorPicker");
+  const bgColorHex = document.querySelector("#bgColorHex");
+  bgColorPicker?.addEventListener("input", (e) => {
+    cardPreview.style.backgroundColor = e.target.value;
+    if (bgColorHex) bgColorHex.value = e.target.value;
+  });
+  bgColorHex?.addEventListener("input", (e) => {
+    if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+      cardPreview.style.backgroundColor = e.target.value;
+      if (bgColorPicker) bgColorPicker.value = e.target.value;
+    }
+  });
+  document.querySelector("#frameChoice")?.addEventListener("change", (e) => {
+    cardPreview.classList.remove("frame-classic", "frame-floral", "frame-minimal");
+    if (e.target.value !== "none") cardPreview.classList.add("frame-" + e.target.value);
+  });
+  function addDroppedIcon(symbol, xPct, yPct) {
+    const el = document.createElement("span");
+    el.className = "dropped-card-icon";
+    el.textContent = symbol;
+    el.style.left = xPct + "%";
+    el.style.top = yPct + "%";
+    el.title = "Kéo để di chuyển · Bấm đúp để xóa";
+    el.addEventListener("dblclick", () => el.remove());
+    let dragging = false;
+    el.addEventListener("pointerdown", (ev) => {
+      dragging = true;
+      el.setPointerCapture(ev.pointerId);
+    });
+    el.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      const rect = cardPreview.getBoundingClientRect();
+      const x = Math.max(5, Math.min(95, ((ev.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(5, Math.min(95, ((ev.clientY - rect.top) / rect.height) * 100));
+      el.style.left = x + "%";
+      el.style.top = y + "%";
+    });
+    el.addEventListener("pointerup", () => { dragging = false; });
+    cardPreview.appendChild(el);
+  }
+  document.querySelectorAll(".drag-icon-item").forEach((btn) => {
+    btn.addEventListener("dragstart", (e) => {
+      e.dataTransfer?.setData("text/plain", btn.dataset.icon);
+    });
+    btn.addEventListener("click", () => addDroppedIcon(btn.dataset.icon, 50, 20));
+  });
+  cardPreview?.addEventListener("dragover", (e) => e.preventDefault());
+  cardPreview?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const symbol = e.dataTransfer?.getData("text/plain");
+    if (!symbol) return;
+    const rect = cardPreview.getBoundingClientRect();
+    const x = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+    addDroppedIcon(symbol, x, y);
   });
   document.querySelector("#cardSize")?.addEventListener("change", (e) => {
-    cardPreview.classList.remove("portrait", "classic", "square");
+    cardPreview.classList.remove("portrait", "classic", "landscape-wide", "square");
     cardPreview.classList.add(e.target.value);
   });
   document.querySelector("#imageUpload")?.addEventListener("change", (event) => {
@@ -613,8 +948,8 @@ function bindDesigner() {
     if (event.target === previewDialog) previewDialog.close();
   });
   document.querySelector("#downloadDesign")?.addEventListener("click", () => {
-    const color = document.querySelector(".swatch.active")?.dataset.color || initialColor;
-    const background = document.querySelector("#backgroundChoice").value;
+    const color = document.querySelector("#textColorHex")?.value || document.querySelector(".swatch.active")?.dataset.color || initialColor;
+    const background = document.querySelector("#bgColorHex")?.value || document.querySelector("#backgroundChoice")?.value || "#fffefa";
     const icon = document.querySelector("#iconChoice")?.value || "✿";
     const imageMarkup = uploadedImage?.src ? `<image href="${escapeHtml(uploadedImage.src)}" x="48" y="58" width="304" height="424" preserveAspectRatio="xMidYMid slice" opacity=".18"/>` : "";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="540" viewBox="0 0 400 540"><rect width="400" height="540" fill="${background}"/><rect x="14" y="14" width="372" height="512" fill="none" stroke="${color}" opacity=".55"/>${imageMarkup}<text x="200" y="82" text-anchor="middle" fill="${color}" font-family="serif" font-size="16">SAVE YOUR DAY</text><text x="200" y="210" text-anchor="middle" fill="${color}" font-family="serif" font-size="42">${escapeHtml(icon === "none" ? "" : icon)}</text><text x="200" y="282" text-anchor="middle" fill="${color}" font-family="serif" font-size="38">${escapeHtml(coupleName?.value || "Minh & An")}</text><text x="200" y="340" text-anchor="middle" fill="${color}" font-family="serif" font-size="18">${escapeHtml(inviteText?.value || "Trân trọng kính mời")}</text><text x="200" y="430" text-anchor="middle" fill="${color}" font-family="serif" font-size="16">${escapeHtml(eventDate?.value || "Ngày tổ chức")}</text></svg>`;
@@ -641,12 +976,12 @@ function bindDesigner() {
     const totalText = document.querySelector("#totalPrice").textContent.replace(/\./g,"").replace("đ","");
     const item = {
       name:selectedProduct.name, coupleName:coupleName.value, inviteText:inviteText.value, eventDate:eventDate.value,
-      color:document.querySelector(".swatch.active")?.dataset.color || initialColor, quantity:Number(quantity.value), unitPrice:selectedProduct.unitPrice,
+      color:document.querySelector("#textColorHex")?.value || document.querySelector(".swatch.active")?.dataset.color || initialColor, quantity:Number(quantity.value), unitPrice:selectedProduct.unitPrice,
       paper:paper.options[paper.selectedIndex].text, paperAmount:Number(paper.value),
       finish:finish.options[finish.selectedIndex].text, finishAmount:Number(finish.value), total:Number(totalText),
       font:document.querySelector("#fontChoice").value,
-      background:document.querySelector("#backgroundChoice").value,
-      icon:document.querySelector("#iconChoice").value,
+      background:document.querySelector("#bgColorHex")?.value || document.querySelector("#backgroundChoice")?.value || "#fffefa",
+      icon:document.querySelector("#iconChoice")?.value || "✿",
       size:document.querySelector("#cardSize").value,
       imageData:uploadedImage.src || ""
     };
@@ -664,10 +999,10 @@ function bindDesigner() {
   document.querySelector("#saveDesign")?.addEventListener("click", () => {
     const draft = {
       name:coupleName.value, date:eventDate.value, inviteText:inviteText.value,
-      productName:selectedProduct.name, color:document.querySelector(".swatch.active")?.dataset.color || initialColor,
+      productName:selectedProduct.name, color:document.querySelector("#textColorHex")?.value || document.querySelector(".swatch.active")?.dataset.color || initialColor,
       font:document.querySelector("#fontChoice").value,
-      background:document.querySelector("#backgroundChoice").value,
-      icon:document.querySelector("#iconChoice").value,
+      background:document.querySelector("#bgColorHex")?.value || document.querySelector("#backgroundChoice")?.value || "#fffefa",
+      icon:document.querySelector("#iconChoice")?.value || "✿",
       size:document.querySelector("#cardSize").value,
       imageData:uploadedImage.src || "",
       status:"Đã lưu",
@@ -702,6 +1037,13 @@ function bindCatalog() {
   document.querySelectorAll("[data-occasion-filter]").forEach((button) => button.addEventListener("click", () => {
     const catalog = document.querySelector(".catalog-section");
     activeOccasionFilter = button.dataset.occasionFilter;
+    catalogPageNumber = 1;
+    catalog.innerHTML = catalogContent(activeStyleFilter);
+    bindCatalog();
+  }));
+  document.querySelectorAll("[data-catalog-page]").forEach((button) => button.addEventListener("click", () => {
+    const catalog = document.querySelector(".catalog-section");
+    catalogPageNumber = Number(button.dataset.catalogPage) || 1;
     catalog.innerHTML = catalogContent(activeStyleFilter);
     bindCatalog();
   }));
@@ -744,7 +1086,8 @@ function bindAuthForm(form) {
             email,
             password,
             name: form.querySelector("#authName").value.trim(),
-            phone: form.querySelector("#authPhone")?.value.trim() || ""
+            phone: form.querySelector("#authPhone")?.value.trim() || "",
+            address: form.querySelector("#authAddress")?.value.trim() || ""
           })
         });
         saveAuthSession(result.user);
@@ -855,6 +1198,23 @@ function bindPageEvents() {
   }));
   document.querySelectorAll("[data-copy-account]").forEach((button) => button.addEventListener("click", () => {
     copyText(button.dataset.copyAccount, "Đã sao chép số tài khoản.");
+  }));
+  document.querySelector("#clearCartBtn")?.addEventListener("click", () => {
+    cart = [];
+    localStorage.setItem("eclatCart", "[]");
+    updateHeader();
+    render();
+  });
+  document.querySelectorAll("[data-cart-step]").forEach((button) => button.addEventListener("click", () => {
+    const item = cart[Number(button.dataset.cartStep)];
+    if (!item) return;
+    const nextQty = Math.max(50, Number(item.quantity || 50) + Number(button.dataset.delta || 0));
+    item.quantity = nextQty;
+    const unit = item.unitPrice || 3200;
+    item.total = nextQty * unit + (item.paperAmount || 0) + (item.finishAmount || 0);
+    localStorage.setItem("eclatCart", JSON.stringify(cart));
+    updateHeader();
+    render();
   }));
   document.querySelectorAll("[data-remove-cart]").forEach((button) => button.addEventListener("click", () => {
     cart.splice(Number(button.dataset.removeCart),1); localStorage.setItem("eclatCart",JSON.stringify(cart)); updateHeader(); render();
@@ -998,10 +1358,13 @@ document.querySelector("#menuButton").addEventListener("click", (event) => {
   const isOpen = document.querySelector("#mainNav").classList.toggle("open");
   event.currentTarget.setAttribute("aria-expanded", String(isOpen));
 });
-document.querySelector("#navChatButton").addEventListener("click", () => {
+document.querySelector("#searchNavButton")?.addEventListener("click", () => {
+  navigate("collections");
+  window.setTimeout(() => document.querySelector("#templateSearch")?.focus(), 460);
+});
+document.querySelector("#navChatButton")?.addEventListener("click", () => {
   document.querySelector("#mainNav").classList.remove("open");
   document.querySelector("#menuButton").setAttribute("aria-expanded", "false");
-  document.querySelector("#chatbox").classList.add("open");
 });
 
 const chatbox = document.querySelector("#chatbox");

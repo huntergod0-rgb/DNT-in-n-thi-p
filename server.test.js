@@ -52,7 +52,7 @@ test("mutating API requests reject cross-origin requests", async () => {
 test("static source files are served and Supabase config is removed", async () => {
   const page = await fetch(origin);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /Save Your Day/);
+  assert.match(await page.text(), /DNT|Save Your Day/);
 
   const legacyConfig = await fetch(`${origin}/api/config`);
   assert.equal(legacyConfig.status, 404);
