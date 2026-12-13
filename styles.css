@@ -352,19 +352,20 @@ body { background: var(--dnt-bg); color: #3d2c2e; }
 
 /* === FIGMA FULL THEME OVERRIDES === */
 body { background: #f8eae2; color: #49363b; }
-.topbar { display: grid !important; grid-template-columns: auto 1fr auto; height: 86px !important; min-height: 86px; padding: 0 3.5% !important; background: url("assets/figma/header-paper.png") center/cover no-repeat, #fffdfb !important; }
+.topbar { display: grid !important; grid-template-columns: auto 1fr auto; height: 92px !important; min-height: 92px; padding: 0 3.5% 14px !important; margin-bottom: -16px; background: transparent !important; border-bottom: 0 !important; }
+.topbar::before { content: ""; position: absolute; inset: 0; background: url("assets/figma/header-paper.png") center bottom / 100% 100% no-repeat; pointer-events: none; z-index: -1; }
 .topbar .nav { gap: 24px !important; }
 .topbar .nav a { color: #878680 !important; background: transparent !important; padding: 6px 4px !important; font-family: "Manrope", sans-serif; font-weight: 700 !important; font-size: 14px !important; }
 .topbar .nav a.active, .topbar .nav a:hover { color: #720002 !important; background: transparent !important; }
 
 /* Shared Figma Banner */
-.figma-banner { position: relative; background: url("assets/figma/banner-union.png") center/cover no-repeat, #f0dad2; padding: 36px 5.5% 42px; text-align: center; overflow: hidden; border-bottom: 1px solid rgba(114,0,2,.08); }
+.figma-banner { position: relative; background: #f2dcd5; padding: 36px 5.5% 42px; text-align: center; overflow: hidden; border-bottom: 1px solid rgba(114,0,2,.08); }
 .figma-banner-flower-l { position: absolute; left: -30px; bottom: -30px; width: 210px; opacity: .82; pointer-events: none; }
 .figma-banner-flower-r { position: absolute; right: -20px; top: -24px; width: 250px; opacity: .85; transform: rotate(-16deg); pointer-events: none; }
-.figma-banner-inner { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; }
-.figma-banner-title { margin: 0; font-family: "Grand Hotel", cursive; font-size: clamp(46px, 5vw, 68px); font-weight: 400; color: #720002; letter-spacing: .04em; line-height: 1.05; }
+.figma-banner-inner { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; text-align: left; padding-left: 4%; }
+.figma-banner-title { margin: 0; font-family: "Grand Hotel", cursive; font-size: clamp(46px, 5vw, 68px); font-weight: 400; color: #720002; letter-spacing: .06em; line-height: 1.05; }
 .figma-banner-sub { margin: 6px 0 0; font-family: "Great Vibes", cursive; font-size: clamp(24px, 2.6vw, 32px); color: #720002; }
-.figma-banner-cta { display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; min-height: 44px; padding: 0 26px; background: #d5ecea; color: #49363b; font-family: "Fjalla One", sans-serif; font-size: 16px; letter-spacing: .04em; text-decoration: none; border: 0; border-radius: 3px; cursor: pointer; }
+.figma-banner-cta { display: inline-flex; align-items: center; justify-content: center; margin: 16px 0 0 88px; min-height: 44px; padding: 0 26px; background: #d5ecea; color: #49363b; font-family: "Fjalla One", sans-serif; font-size: 16px; letter-spacing: .04em; text-decoration: none; border: 0; border-radius: 3px; cursor: pointer; }
 .figma-banner-cta:hover { background: #c2e3e0; }
 
 /* Figma Homepage 79:2 & 125:140 */
@@ -388,62 +389,74 @@ body { background: #f8eae2; color: #49363b; }
 .hero-social-dot { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1px solid #eadcdf; display: grid; place-items: center; font-size: 13px; color: #49363b; text-decoration: none; }
 
 /* Figma Designer 79:4 */
-.designer-figma-wrap { max-width: 1280px; margin: 0 auto; padding: 28px 3.5% 60px; display: grid; grid-template-columns: 150px 360px 1fr; gap: 24px; align-items: start; }
-.designer-figma-tabs { display: grid; gap: 12px; padding-top: 28px; }
-.designer-figma-tab { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 4px; background: #fffdfb; color: #720002; font-family: "Fjalla One", sans-serif; font-size: 16px; cursor: pointer; text-align: left; box-shadow: 0 2px 8px rgba(73,54,59,.06); }
+.designer-figma-wrap { max-width: 1320px; margin: 0 auto; padding: 24px 3% 56px; display: grid; grid-template-columns: 145px 340px 1fr 120px; gap: 22px; align-items: start; }
+.designer-figma-tabs { display: grid; gap: 14px; padding-top: 44px; }
+.designer-figma-tab { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 2px; background: #fffdfb; color: #720002; font-family: "Fjalla One", sans-serif; font-size: 16px; cursor: pointer; text-align: left; }
 .designer-figma-tab.active { background: #f5cab8; }
-.designer-figma-editor { background: #fffdfb; border-radius: 4px; overflow: hidden; box-shadow: 0 8px 24px rgba(73,54,59,.08); }
+.designer-figma-editor { background: #fffdfb; border-radius: 2px; overflow: hidden; box-shadow: 0 4px 16px rgba(73,54,59,.06); }
 .designer-figma-editor-head { background: #f1dcd5; padding: 10px 16px; text-align: center; font-family: "Great Vibes", cursive; font-size: 28px; color: #720002; }
-.designer-figma-editor-body { padding: 18px; }
-.designer-figma-canvas { position: relative; display: grid; gap: 10px; }
-.designer-figma-top-actions { display: flex; justify-content: space-between; align-items: center; }
-.designer-figma-link-btn { background: none; border: 0; font-family: "Grand Hotel", cursive; font-size: 26px; color: #720002; cursor: pointer; padding: 0 6px; }
-.designer-figma-stage { position: relative; min-height: 520px; border-radius: 6px; overflow: hidden; background: url("assets/figma/designer-card-bg.png") center/cover no-repeat; display: grid; place-items: center; padding: 28px; box-shadow: 0 12px 30px rgba(73,54,59,.12); }
-.designer-figma-stage .card-preview { background: rgba(255,254,250,0.94); }
-.designer-figma-bottom-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; }
+.designer-figma-editor-body { padding: 16px; }
+.typo-label { margin: 0 0 8px; font-family: "Playfair Display", serif; font-size: 18px; color: #720002; }
+.typo-select, .typo-input { width: 100%; height: 34px; background: #dedede !important; border: 0 !important; border-radius: 2px; padding: 0 10px; color: #720002; font-family: "Playfair Display", serif; font-size: 14px; margin-top: 4px !important; }
+.typo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.typo-grid-2 label { margin-bottom: 6px !important; font-family: "Playfair Display", serif; font-size: 12px !important; color: #720002 !important; font-weight: 500 !important; }
+.typo-textarea { width: 100%; min-height: 110px; margin-top: 12px; padding: 12px; border: 0; background: #fff; color: #720002; font-family: "Playfair Display", serif; font-size: 15px; resize: vertical; outline: 1px solid #f1dcd5; }
+.designer-figma-canvas { position: relative; display: grid; gap: 12px; }
+.designer-figma-stage { position: relative; min-height: 540px; overflow: hidden; background: url("assets/figma/designer-card-bg.png") center/cover no-repeat; display: grid; place-items: center; padding: 24px; }
+.designer-figma-stage .card-preview { background: rgba(255,254,250,0.88); box-shadow: 0 10px 28px rgba(73,54,59,.12); width: 290px; height: 400px; border: 0; outline: 1px solid rgba(114,0,2,.14); outline-offset: -12px; }
+.designer-figma-stage .card-preview.classic { width: 420px; height: 300px; }
+.designer-figma-stage .card-preview.landscape-wide { width: 460px; height: 240px; }
+.designer-figma-stage .card-preview.square { width: 330px; height: 330px; }
+.designer-figma-right-rail { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-height: 540px; padding: 4px 0; }
+.designer-figma-link-btn { background: none; border: 0; font-family: "Grand Hotel", cursive; font-size: 28px; color: #720002; cursor: pointer; padding: 0 4px; text-align: right; }
 .designer-figma-order-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.designer-figma-order-inline select { height: 38px; padding: 0 10px; border: 1px solid #eadcdf; border-radius: 4px; background: #fffdfb; font-size: 13px; }
-.designer-figma-add-btn { background: #d5ecea; color: #49363b; border: 0; border-radius: 4px; padding: 8px 18px; font-family: "Grand Hotel", cursive; font-size: 25px; cursor: pointer; line-height: 1; }
+.designer-figma-order-inline select { height: 36px; padding: 0 10px; border: 1px solid #eadcdf; border-radius: 3px; background: #fffdfb; font-size: 13px; }
+.designer-figma-add-btn { background: #d5ecea; color: #720002; border: 0; border-radius: 2px; padding: 6px 14px; font-family: "Grand Hotel", cursive; font-size: 24px; cursor: pointer; line-height: 1.1; white-space: nowrap; }
 .designer-figma-add-btn:hover { background: #bde0dd; }
 
 /* Figma Catalog 79:6 */
-.catalog-figma-wrap { max-width: 1280px; margin: 0 auto; padding: 28px 3.5% 60px; display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
-.catalog-figma-sidebar { background: #fffdfb; border-radius: 4px; overflow: hidden; box-shadow: 0 6px 20px rgba(73,54,59,.06); }
+.catalog-figma-wrap { max-width: 1280px; margin: 0 auto; padding: 20px 3.5% 60px; display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+.catalog-figma-sidebar { background: #fffdfb; border-radius: 2px; overflow: hidden; }
 .catalog-figma-side-head { background: #f1dcd5; padding: 14px 18px; font-family: "Great Vibes", cursive; font-size: 30px; color: #720002; text-align: center; }
-.catalog-figma-cats { display: grid; padding: 10px 0; }
-.catalog-figma-cat { border: 0; background: transparent; text-align: left; padding: 12px 18px; font-family: "Fjalla One", sans-serif; font-size: 16px; color: #878680; cursor: pointer; }
+.catalog-figma-cats { display: grid; padding: 8px 0; }
+.catalog-figma-cat { border: 0; background: transparent; text-align: left; padding: 13px 18px; font-family: "Fjalla One", sans-serif; font-size: 16px; color: #878680; cursor: pointer; }
 .catalog-figma-cat.active, .catalog-figma-cat:hover { color: #720002; background: #fdf5f2; }
-.catalog-figma-main { display: grid; gap: 16px; }
-.catalog-figma-search-row { display: flex; justify-content: flex-end; }
-.catalog-figma-search { display: flex; align-items: center; gap: 8px; width: min(340px, 100%); background: #dedede; border-radius: 4px; padding: 6px 12px; }
-.catalog-figma-search input { border: 0; background: transparent; outline: none; width: 100%; font-size: 14px; color: #49363b; }
-.catalog-figma-bar { background: #f1dcd5; padding: 10px 20px; font-family: "Great Vibes", cursive; font-size: 34px; color: #720002; }
-.catalog-figma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; background: #fffdfb; padding: 24px; border-radius: 4px; }
+.catalog-figma-main { display: grid; gap: 0; }
+.catalog-figma-search-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.catalog-figma-search { display: flex; align-items: center; gap: 8px; width: min(340px, 100%); background: #dedede; border-radius: 2px; padding: 6px 12px; }
+.catalog-figma-search input { border: 0; background: transparent; outline: none; width: 100%; font-family: "Great Vibes", cursive; font-size: 22px; color: #720002; }
+.catalog-figma-search input::placeholder { color: #720002; }
+.catalog-figma-bar { background: #f1dcd5; padding: 8px 20px; font-family: "Great Vibes", cursive; font-size: 36px; color: #720002; }
+.catalog-figma-stage { position: relative; background: #fffdfb; padding: 28px 46px; }
+.catalog-figma-arrow { position: absolute; top: 44%; transform: translateY(-50%); width: 30px; height: 30px; border: 1px solid #eadcdf; border-radius: 4px; background: #fff; color: #878680; cursor: pointer; display: grid; place-items: center; }
+.catalog-figma-arrow.prev { left: 10px; }
+.catalog-figma-arrow.next { right: 10px; }
+.catalog-figma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .catalog-figma-card { cursor: pointer; text-align: center; }
-.catalog-figma-card-img { height: 260px; background: #f5efec; border: 1px solid #eadcdf; overflow: hidden; display: grid; place-items: center; }
+.catalog-figma-card-img { height: 250px; background: #f5efec; border: 1px solid transparent; overflow: hidden; display: grid; place-items: center; }
+.catalog-figma-card:first-child .catalog-figma-card-img, .catalog-figma-card:hover .catalog-figma-card-img { border-color: #49363b; }
 .catalog-figma-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
-.catalog-figma-card:hover img { transform: scale(1.03); }
-.catalog-figma-card h3 { margin: 12px 0 4px; font-family: "Fjalla One", sans-serif; font-size: 17px; color: #720002; font-weight: 400; }
-.catalog-figma-card p { margin: 0; font-size: 13px; color: #8b777d; }
-.catalog-figma-pager { display: flex; justify-content: flex-end; gap: 8px; }
-.catalog-figma-page-btn { width: 34px; height: 34px; border: 1px solid #eadcdf; border-radius: 6px; background: #fff; color: #49363b; font-weight: 700; cursor: pointer; }
+.catalog-figma-card h3 { margin: 12px 0 0; font-family: "Fjalla One", sans-serif; font-size: 17px; color: #720002; font-weight: 400; }
+.catalog-figma-pager { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
+.catalog-figma-page-btn { width: 32px; height: 32px; border: 1px solid #eadcdf; border-radius: 6px; background: #fff; color: #49363b; font-weight: 700; cursor: pointer; }
 .catalog-figma-page-btn.active { background: #720002; color: #fff; border-color: #720002; }
 
 /* Figma Cart 154:976 & Checkout 79:10 */
-.commerce-figma-wrap { max-width: 1180px; margin: 0 auto; padding: 28px 3.5% 70px; }
-.commerce-figma-title { margin: 0 0 20px; font-family: "DM Sans", sans-serif; font-size: 32px; font-weight: 700; color: #720002; }
-.commerce-figma-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
-.commerce-table-head { background: #720002; color: #fff; border-radius: 8px; padding: 14px 18px; display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 36px; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; }
+.commerce-figma-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 3.5% 70px; }
+.commerce-figma-title { margin: 0 0 18px; font-family: "DM Sans", sans-serif; font-size: 30px; font-weight: 700; color: #720002; }
+.commerce-figma-grid { display: grid; grid-template-columns: 1fr 330px; gap: 24px; align-items: start; }
+.commerce-table-head { background: #720002; color: #fff; border-radius: 8px; padding: 14px 18px; display: grid; grid-template-columns: 28px 2.2fr 1fr 1fr 1fr 32px; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
 .commerce-table-body { background: #fdf5f2; border: 1px solid #eadcdf; border-radius: 8px; margin-top: 10px; overflow: hidden; }
-.commerce-row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr 36px; gap: 12px; align-items: center; padding: 16px 18px; border-bottom: 1px solid #eadcdf; background: #fffdfb; }
+.commerce-row { display: grid; grid-template-columns: 28px 2.2fr 1fr 1fr 1fr 32px; gap: 10px; align-items: center; padding: 16px 18px; border-bottom: 1px solid #eadcdf; background: #fdf5f2; }
 .commerce-row:last-child { border-bottom: 0; }
+.commerce-check { width: 18px; height: 18px; accent-color: #720002; cursor: pointer; }
 .commerce-prod { display: flex; align-items: center; gap: 14px; }
-.commerce-prod img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid #eadcdf; }
-.commerce-qty { display: inline-flex; align-items: center; border: 1px solid #d9c8cc; border-radius: 6px; overflow: hidden; background: #fff; width: fit-content; }
+.commerce-prod img { width: 62px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid #eadcdf; }
+.commerce-qty { display: inline-flex; align-items: center; border: 1px solid #bfb3b6; border-radius: 6px; overflow: hidden; background: #fff; width: fit-content; }
 .commerce-qty button { width: 28px; height: 30px; border: 0; background: transparent; cursor: pointer; font-weight: 700; }
 .commerce-qty span { padding: 0 10px; font-size: 13px; font-weight: 600; }
-.commerce-price-red { color: #d62828; font-weight: 700; }
-.commerce-summary-card { background: #fffdfb; border: 1px solid #eadcdf; border-radius: 10px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 8px 24px rgba(73,54,59,.06); }
+.commerce-price-red { color: #e63946; font-weight: 700; }
+.commerce-summary-card { background: #f6e7e2; border: 1px solid #dcc5bd; border-radius: 10px; padding: 22px; display: grid; gap: 12px; }
 .commerce-pay-btn { width: 100%; min-height: 46px; border: 0; border-radius: 8px; background: #720002; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-grid; place-items: center; }
 .checkout-addr-card { background: #fffdfb; border: 1px solid #eadcdf; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
 

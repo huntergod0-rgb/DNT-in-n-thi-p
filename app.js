@@ -215,7 +215,7 @@ function figmaBanner(subtitle, showStartBtn = false) {
       <img class="figma-banner-flower-l" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
       <img class="figma-banner-flower-r" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
       <div class="figma-banner-inner">
-        <h1 class="figma-banner-title">D N T</h1>
+        <h1 class="figma-banner-title">SAVE YOUR DAY</h1>
         <p class="figma-banner-sub">${escapeHtml(subtitle)}</p>
         ${showStartBtn ? `<a class="figma-banner-cta" href="#designer" onclick="document.querySelector('#coupleName')?.focus()">BẮT ĐẦU THIẾT KẾ</a>` : ""}
       </div>
@@ -296,29 +296,33 @@ function catalogContent(filter = "all") {
         <div class="catalog-figma-search-row">
           <label class="catalog-figma-search">
             <span class="sr-only">Tìm kiếm mẫu thiệp</span>
-            <input id="templateSearch" type="search" placeholder="Tìm kiếm mẫu thiệp..." />
+            <input id="templateSearch" type="search" placeholder="Thanh tìm kiếm" />
             <span aria-hidden="true">⌕</span>
           </label>
         </div>
 
         <div class="catalog-figma-bar">Mẫu Thiệp</div>
 
-        <div class="catalog-figma-grid">
-          ${paged.map((product, index) => `
-            <article class="catalog-figma-card product-card" data-name="${escapeHtml(product.name)}" data-index="${index}" data-search="${escapeHtml(`${product.name} ${product.titleEn || ""} ${product.style}`.toLowerCase())}">
-              <div class="catalog-figma-card-img">
-                <img src="${escapeHtml(product.image || "assets/figma/tpl-1.png")}" alt="${escapeHtml(product.name)}" />
-              </div>
-              <h3>${escapeHtml(product.titleEn || product.name)}</h3>
-              <p>${escapeHtml(product.name)} · ${escapeHtml(product.price)}</p>
-            </article>
-          `).join("")}
+        <div class="catalog-figma-stage">
+          <button type="button" class="catalog-figma-arrow prev" data-catalog-nav="prev" aria-label="Trang trước">‹</button>
+          <div class="catalog-figma-grid">
+            ${paged.map((product, index) => `
+              <article class="catalog-figma-card product-card" data-name="${escapeHtml(product.name)}" data-index="${index}" data-search="${escapeHtml(`${product.name} ${product.titleEn || ""} ${product.style}`.toLowerCase())}">
+                <div class="catalog-figma-card-img">
+                  <img src="${escapeHtml(product.image || "assets/figma/tpl-1.png")}" alt="${escapeHtml(product.name)}" />
+                </div>
+                <h3>${escapeHtml(product.titleEn || product.name)}</h3>
+              </article>
+            `).join("")}
+          </div>
+          <button type="button" class="catalog-figma-arrow next" data-catalog-nav="next" aria-label="Trang sau">›</button>
         </div>
 
         <div class="catalog-figma-pager" aria-label="Phân trang">
           ${Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => `
             <button type="button" class="catalog-figma-page-btn ${num === catalogPageNumber ? "active" : ""}" data-catalog-page="${num}">${num}</button>
           `).join("")}
+          <button type="button" class="catalog-figma-page-btn" data-catalog-nav="next" aria-label="Trang kế">›</button>
         </div>
       </div>
     </div>
@@ -354,16 +358,51 @@ function designerPage() {
           <div class="designer-figma-editor-head">Invitation wording</div>
           <div class="designer-figma-editor-body editor-controls" style="margin-top:0;">
             <div class="editor-panel active" data-editor-panel="content">
-              <label>Font chữ
-                <select id="fontChoice">
-                  <option value="script" ${designFont === "script" ? "selected" : ""}>Luxurious / Chữ viết</option>
-                  <option value="serif" ${designFont === "serif" ? "selected" : ""}>Playfair Display · Thanh lịch</option>
-                  <option value="sans" ${designFont === "sans" ? "selected" : ""}>DM Sans · Hiện đại</option>
-                </select>
-              </label>
-              <label>Tên cô dâu - chú rể<input id="coupleName" value="${escapeHtml(designName)}" maxlength="28" /></label>
-              <label>Nội dung<input id="inviteText" value="${escapeHtml(designText)}" maxlength="60" placeholder="Nhập văn bản tại đây" /></label>
-              <label>Ngày tổ chức<input id="eventDate" value="${escapeHtml(designDate)}" maxlength="24" /></label>
+              <p class="typo-label">Typography</p>
+              <select id="fontChoice" class="typo-select" aria-label="Font chữ">
+                <option value="luxurious" ${designFont === "luxurious" ? "selected" : ""}>Luxurious Roman</option>
+                <option value="script" ${designFont === "script" ? "selected" : ""}>Great Vibes (Chữ viết)</option>
+                <option value="serif" ${designFont === "serif" ? "selected" : ""}>Playfair Display (Thanh lịch)</option>
+                <option value="sans" ${designFont === "sans" ? "selected" : ""}>DM Sans (Hiện đại)</option>
+              </select>
+              <div class="typo-grid-2">
+                <label>Weight
+                  <select id="fontWeightChoice" class="typo-select">
+                    <option value="400">Regular</option>
+                    <option value="600">SemiBold</option>
+                    <option value="700">Bold</option>
+                  </select>
+                </label>
+                <label>Size
+                  <select id="fontSizeChoice" class="typo-select">
+                    <option value="18">18</option>
+                    <option value="24" selected>24</option>
+                    <option value="32">32</option>
+                    <option value="40">40</option>
+                  </select>
+                </label>
+              </div>
+              <div class="typo-grid-2">
+                <label>Line height
+                  <select id="lineHeightChoice" class="typo-select">
+                    <option value="1.2">Auto</option>
+                    <option value="1.5">1.5</option>
+                    <option value="1.8">1.8</option>
+                  </select>
+                </label>
+                <label>Letter spacing
+                  <select id="letterSpacingChoice" class="typo-select">
+                    <option value="0em">0%</option>
+                    <option value="0.06em">6%</option>
+                    <option value="0.12em">12%</option>
+                  </select>
+                </label>
+              </div>
+              <textarea id="inviteText" class="typo-textarea" maxlength="120" placeholder="Nhập văn bản tại đây">${escapeHtml(designText)}</textarea>
+              <div class="typo-grid-2">
+                <label>Tên cặp đôi<input id="coupleName" class="typo-input" value="${escapeHtml(designName)}" maxlength="28" /></label>
+                <label>Ngày tổ chức<input id="eventDate" class="typo-input" value="${escapeHtml(designDate)}" maxlength="24" /></label>
+              </div>
             </div>
 
             <div class="editor-panel" data-editor-panel="image">
@@ -441,18 +480,6 @@ function designerPage() {
         </div>
 
         <div class="designer-figma-canvas">
-          <div class="designer-figma-top-actions">
-            <div class="zoom-controls">
-              <button type="button" id="zoomOut">−</button>
-              <span id="zoomLabel">100%</span>
-              <button type="button" id="zoomIn">+</button>
-            </div>
-            <div style="display:flex;gap:12px;align-items:center;">
-              <button class="designer-figma-link-btn" type="button" id="downloadDesign" style="font-size:20px;">Tải SVG</button>
-              <button class="designer-figma-link-btn" type="button" id="previewDesign">Preview</button>
-            </div>
-          </div>
-
           <div class="designer-figma-stage">
             <div class="card-preview ${designSize}" id="cardPreview" style="color:${designColor};background-color:${designBackground};--card-icon:'${designIcon === "none" ? "" : designIcon}'">
               <small>D N T</small>
@@ -470,13 +497,25 @@ function designerPage() {
               <select id="finish" aria-label="Hoàn thiện"><option value="0">Phủ mờ</option><option value="120000">Ép kim +120.000đ</option><option value="180000">Ép nhũ +180.000đ</option></select>
               <strong id="totalPrice" style="color:#720002;font-size:16px;padding:0 6px;">690.000đ</strong>
             </div>
-            <div style="display:flex;gap:14px;align-items:center;">
-              <button class="designer-figma-link-btn" type="button" id="saveDesign">Save</button>
-              <button class="designer-figma-add-btn" type="button" id="addCart">Add to cart</button>
+            <div class="zoom-controls">
+              <button type="button" id="zoomOut">−</button>
+              <span id="zoomLabel">100%</span>
+              <button type="button" id="zoomIn">+</button>
             </div>
           </div>
 
           <dialog class="design-preview-dialog" id="previewDialog"><button class="preview-dialog-close" type="button" id="closePreview" aria-label="Đóng">×</button><div class="preview-modal-content"></div></dialog>
+        </div>
+
+        <div class="designer-figma-right-rail">
+          <div style="display:grid;gap:6px;justify-items:end;">
+            <button class="designer-figma-link-btn" type="button" id="previewDesign">Preview</button>
+            <button class="designer-figma-link-btn" type="button" id="downloadDesign" style="font-size:19px;">Tải SVG</button>
+          </div>
+          <div style="display:grid;gap:8px;justify-items:end;">
+            <button class="designer-figma-link-btn" type="button" id="saveDesign">Save</button>
+            <button class="designer-figma-add-btn" type="button" id="addCart">Add to cart</button>
+          </div>
         </div>
       </section>
     </section>
@@ -665,7 +704,8 @@ function cartPage() {
   if (!cart.length) {
     return `<section class="page">${figmaBanner("Những thiết kế bạn đã chọn")}<div class="commerce-figma-wrap"><h2 class="commerce-figma-title">Giỏ Hàng</h2><div class="empty-state"><h2>Giỏ hàng đang trống</h2><p>Chọn một mẫu thiệp để bắt đầu thiết kế.</p><a class="commerce-pay-btn" href="#collections" style="width:auto;padding:0 24px;margin-top:16px">Xem mẫu thiệp</a></div></div></section>`;
   }
-  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const allChecked = cart.every((item) => item.selected !== false);
+  const selectedSubtotal = cart.reduce((sum, item) => sum + (item.selected === false ? 0 : item.total), 0);
   return `
     <section class="page">
       ${figmaBanner("Những thiết kế bạn đã chọn")}
@@ -674,6 +714,7 @@ function cartPage() {
         <div class="commerce-figma-grid">
           <div>
             <div class="commerce-table-head">
+              <input type="checkbox" class="commerce-check" id="cartCheckAll" ${allChecked ? "checked" : ""} aria-label="Chọn tất cả" />
               <span>Sản phẩm (${cart.length})</span>
               <span>Giá tiền</span>
               <span>Số lượng</span>
@@ -686,6 +727,7 @@ function cartPage() {
                 const thumb = item.imageData || matched?.image || "assets/figma/cart-1.png";
                 return `
                   <article class="commerce-row">
+                    <input type="checkbox" class="commerce-check" data-cart-check="${index}" ${item.selected !== false ? "checked" : ""} aria-label="Chọn ${escapeHtml(item.name)}" />
                     <div class="commerce-prod">
                       <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.name)}" />
                       <div>
@@ -708,9 +750,9 @@ function cartPage() {
           </div>
 
           <aside class="commerce-summary-card">
-            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(subtotal)}</strong></div>
+            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(selectedSubtotal)}</strong></div>
             <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
-            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(subtotal)}</span></div>
+            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(selectedSubtotal)}</span></div>
             <a class="commerce-pay-btn" href="#checkout">Thanh toán</a>
           </aside>
         </div>
@@ -816,14 +858,33 @@ function bindDesigner() {
     uploadedImage.hidden = false;
   }
   document.querySelectorAll(".swatch").forEach((swatch) => swatch.classList.toggle("active", swatch.dataset.color === initialColor));
-  const fonts = { script:'"Great Vibes", cursive', serif:'"Playfair Display", serif', sans:'"DM Sans", sans-serif' };
+  const fonts = { luxurious:'"Luxurious Roman", serif', script:'"Great Vibes", cursive', serif:'"Playfair Display", serif', sans:'"DM Sans", sans-serif' };
   const fontChoice = document.querySelector("#fontChoice");
-  if (fontChoice) document.querySelector("#previewName").style.fontFamily = fonts[fontChoice.value];
-  coupleName?.addEventListener("input", (e) => document.querySelector("#previewName").textContent = e.target.value || "Tên của bạn");
-  inviteText?.addEventListener("input", (e) => document.querySelector("#previewText").textContent = e.target.value || "Lời mời");
+  const previewTextEl = document.querySelector("#previewText");
+  const previewNameEl = document.querySelector("#previewName");
+  if (fontChoice && previewNameEl) {
+    previewNameEl.style.fontFamily = fonts[fontChoice.value] || fonts.script;
+    if (previewTextEl) previewTextEl.style.fontFamily = fonts[fontChoice.value] || fonts.serif;
+  }
+  coupleName?.addEventListener("input", (e) => previewNameEl.textContent = e.target.value || "Tên của bạn");
+  inviteText?.addEventListener("input", (e) => previewTextEl.textContent = e.target.value || "Lời mời");
   eventDate?.addEventListener("input", (e) => document.querySelector("#previewDate").textContent = e.target.value || "Ngày tổ chức");
   fontChoice?.addEventListener("change", (e) => {
-    document.querySelector("#previewName").style.fontFamily = fonts[e.target.value];
+    const f = fonts[e.target.value] || fonts.script;
+    if (previewNameEl) previewNameEl.style.fontFamily = f;
+    if (previewTextEl) previewTextEl.style.fontFamily = f;
+  });
+  document.querySelector("#fontWeightChoice")?.addEventListener("change", (e) => {
+    if (previewTextEl) previewTextEl.style.fontWeight = e.target.value;
+  });
+  document.querySelector("#fontSizeChoice")?.addEventListener("change", (e) => {
+    if (previewTextEl) previewTextEl.style.fontSize = Math.max(12, Number(e.target.value) * 0.55) + "px";
+  });
+  document.querySelector("#lineHeightChoice")?.addEventListener("change", (e) => {
+    if (previewTextEl) previewTextEl.style.lineHeight = e.target.value;
+  });
+  document.querySelector("#letterSpacingChoice")?.addEventListener("change", (e) => {
+    if (previewTextEl) previewTextEl.style.letterSpacing = e.target.value;
   });
   document.querySelectorAll("[data-editor-tab]").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll("[data-editor-tab]").forEach((item) => {
@@ -1047,6 +1108,13 @@ function bindCatalog() {
     catalog.innerHTML = catalogContent(activeStyleFilter);
     bindCatalog();
   }));
+  document.querySelectorAll("[data-catalog-nav]").forEach((button) => button.addEventListener("click", () => {
+    const catalog = document.querySelector(".catalog-section");
+    const delta = button.dataset.catalogNav === "prev" ? -1 : 1;
+    catalogPageNumber = Math.max(1, catalogPageNumber + delta);
+    catalog.innerHTML = catalogContent(activeStyleFilter);
+    bindCatalog();
+  }));
   document.querySelectorAll("[data-occasion]").forEach((link) => link.addEventListener("click", () => {
     activeOccasionFilter = link.dataset.occasion;
   }));
@@ -1198,6 +1266,19 @@ function bindPageEvents() {
   }));
   document.querySelectorAll("[data-copy-account]").forEach((button) => button.addEventListener("click", () => {
     copyText(button.dataset.copyAccount, "Đã sao chép số tài khoản.");
+  }));
+  document.querySelector("#cartCheckAll")?.addEventListener("change", (e) => {
+    const checked = e.target.checked;
+    cart.forEach((item) => { item.selected = checked; });
+    localStorage.setItem("eclatCart", JSON.stringify(cart));
+    render();
+  });
+  document.querySelectorAll("[data-cart-check]").forEach((box) => box.addEventListener("change", () => {
+    const item = cart[Number(box.dataset.cartCheck)];
+    if (!item) return;
+    item.selected = box.checked;
+    localStorage.setItem("eclatCart", JSON.stringify(cart));
+    render();
   }));
   document.querySelector("#clearCartBtn")?.addEventListener("click", () => {
     cart = [];
