@@ -15,9 +15,14 @@ const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml"
 };
 let pool;
+let schemaReadyPromise;
 
 function sendJson(response, status, value, headers = {}) {
   response.writeHead(status, {
@@ -93,6 +98,50 @@ function getPool() {
   return pool;
 }
 
+async function ensureSchema() {
+  if (!schemaReadyPromise) {
+    schemaReadyPromise = (async () => {
+      const db = getPool();
+      const alters = [
+        "ALTER TABLE users ADD COLUMN address VARCHAR(500) NOT NULL DEFAULT '' AFTER phone",
+        "ALTER TABLE users ADD COLUMN role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer' AFTER address",
+        "ALTER TABLE orders ADD COLUMN order_status ENUM('pending', 'printing', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending' AFTER payment_status",
+        "ALTER TABLE orders ADD COLUMN admin_note VARCHAR(500) NOT NULL DEFAULT '' AFTER order_status"
+      ];
+      for (const sql of alters) {
+        try { await db.execute(sql); } catch (err) {
+          if (err?.code !== "ER_DUP_FIELDNAME" && err?.errno !== 1060) throw err;
+        }
+      }
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS chat_messages (
+          id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          user_id CHAR(36) NOT NULL,
+          sender_role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+          message VARCHAR(1000) NOT NULL,
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          KEY chat_messages_user_created_index (user_id, created_at),
+          CONSTRAINT chat_messages_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB
+      `);
+      const adminEmail = (process.env.ADMIN_EMAIL || "admin@dnt.vn").trim().toLowerCase();
+      const adminPass = process.env.ADMIN_PASSWORD || "AdminDNT@2026";
+      const [existing] = await db.execute("SELECT id FROM users WHERE email = ? LIMIT 1", [adminEmail]);
+      if (!existing.length) {
+        const hash = await bcrypt.hash(adminPass, 12);
+        await db.execute(
+          "INSERT INTO users (id, email, password_hash, full_name, phone, address, role) VALUES (?, ?, ?, ?, ?, ?, 'admin')",
+          [randomUUID(), adminEmail, hash, "Quản lý DNT", "0900000000", "Xưởng thiết kế & in ấn DNT"]
+        );
+      }
+    })().catch((err) => {
+      schemaReadyPromise = null;
+      throw err;
+    });
+  }
+  return schemaReadyPromise;
+}
+
 function validateProfile(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) throw createHttpError(400, "Account details must be a JSON object.");
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -125,8 +174,9 @@ async function findSessionUser(request, required = true) {
     if (required) throw createHttpError(401, "Please sign in to continue.");
     return null;
   }
+  await ensureSchema();
   const [rows] = await getPool().execute(
-    `SELECT u.id, u.email, u.full_name, u.phone
+    `SELECT u.id, u.email, u.full_name, u.phone, u.address, u.role
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP() AND u.active = TRUE
      LIMIT 1`,
@@ -136,7 +186,7 @@ async function findSessionUser(request, required = true) {
     if (required) throw createHttpError(401, "Your session has expired. Please sign in again.");
     return null;
   }
-  return { ...rows[0], id: String(rows[0].id) };
+  return { ...rows[0], id: String(rows[0].id), address: rows[0].address || "", role: rows[0].role || "customer" };
 }
 
 function checkRequestOrigin(request) {
@@ -191,6 +241,8 @@ function mapOrder(row, items) {
     address: row.shipping_address,
     payment: row.payment_method,
     paymentStatus: row.payment_status,
+    orderStatus: row.order_status || "pending",
+    adminNote: row.admin_note || "",
     total: Number(row.total_amount),
     items: items.map((item) => ({
       name: item.product_name,
@@ -201,11 +253,12 @@ function mapOrder(row, items) {
   };
 }
 
-async function listOrders(userId) {
-  const [rows] = await getPool().execute(
-    "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 100",
-    [userId]
-  );
+async function listOrders(userId = null) {
+  const query = userId
+    ? "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
+    : "SELECT * FROM orders ORDER BY created_at DESC LIMIT 200";
+  const params = userId ? [userId] : [];
+  const [rows] = await getPool().execute(query, params);
   if (!rows.length) return [];
   const ids = rows.map((row) => row.id);
   const placeholders = ids.map(() => "?").join(",");
@@ -216,7 +269,8 @@ async function listOrders(userId) {
   const byOrderId = new Map();
   for (const item of items) {
     const list = byOrderId.get(item.order_id) || [];
-    list.push({ ...item, design: typeof item.design === "string" ? JSON.parse(item.design) : item.design });
+    const rawDesign = item.design_json ?? item.design;
+    list.push({ ...item, design: typeof rawDesign === "string" ? JSON.parse(rawDesign) : (rawDesign || {}) });
     byOrderId.set(item.order_id, list);
   }
   return rows.map((row) => mapOrder(row, byOrderId.get(row.id) || []));
@@ -297,6 +351,7 @@ export function createServer() {
         return sendJson(response, 200, { user });
       }
       if (request.method === "POST" && url.pathname === "/api/auth/register") {
+        await ensureSchema();
         const input = validateProfile(await readJson(request));
         const passwordHash = await bcrypt.hash(input.password, 12);
         const connection = await getPool().getConnection();
@@ -304,12 +359,12 @@ export function createServer() {
           await connection.beginTransaction();
           const userId = randomUUID();
           await connection.execute(
-            "INSERT INTO users (id, email, password_hash, full_name, phone, address) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO users (id, email, password_hash, full_name, phone, address, role) VALUES (?, ?, ?, ?, ?, ?, 'customer')",
             [userId, input.email, passwordHash, input.name, input.phone, input.address]
           );
           await createSession(connection, userId, request, response);
           await connection.commit();
-          return sendJson(response, 201, { user: { id: userId, email: input.email, full_name: input.name, phone: input.phone, address: input.address } });
+          return sendJson(response, 201, { user: { id: userId, email: input.email, full_name: input.name, phone: input.phone, address: input.address, role: "customer" } });
         } catch (error) {
           await connection.rollback();
           if (error.code === "ER_DUP_ENTRY") throw createHttpError(409, "An account with this email already exists.");
@@ -319,6 +374,7 @@ export function createServer() {
         }
       }
       if (request.method === "POST" && url.pathname === "/api/auth/login") {
+        await ensureSchema();
         const body = await readJson(request);
         const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
         const password = typeof body?.password === "string" ? body.password : "";
@@ -326,7 +382,7 @@ export function createServer() {
           throw createHttpError(400, "Please enter a valid email and password.");
         }
         const [users] = await getPool().execute(
-          "SELECT id, email, full_name, phone, address, password_hash FROM users WHERE email = ? AND active = TRUE LIMIT 1",
+          "SELECT id, email, full_name, phone, address, role, password_hash FROM users WHERE email = ? AND active = TRUE LIMIT 1",
           [email]
         );
         if (!users.length || !await bcrypt.compare(password, users[0].password_hash)) {
@@ -334,7 +390,7 @@ export function createServer() {
         }
         const user = users[0];
         await createSession(getPool(), user.id, request, response);
-        return sendJson(response, 200, { user: { id: String(user.id), email: user.email, full_name: user.full_name, phone: user.phone, address: user.address || "" } });
+        return sendJson(response, 200, { user: { id: String(user.id), email: user.email, full_name: user.full_name, phone: user.phone, address: user.address || "", role: user.role || "customer" } });
       }
       if (request.method === "POST" && url.pathname === "/api/auth/logout") {
         const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
@@ -353,6 +409,68 @@ export function createServer() {
       if (request.method === "GET" && url.pathname === "/api/orders") {
         const user = await findSessionUser(request);
         return sendJson(response, 200, await listOrders(user.id));
+      }
+      if (request.method === "GET" && url.pathname === "/api/admin/orders") {
+        const user = await findSessionUser(request);
+        if (user.role !== "admin") throw createHttpError(403, "Admin permission required.");
+        return sendJson(response, 200, await listOrders(null));
+      }
+      if (request.method === "PATCH" && url.pathname.startsWith("/api/admin/orders/")) {
+        const user = await findSessionUser(request);
+        if (user.role !== "admin") throw createHttpError(403, "Admin permission required.");
+        const orderNumber = decodeURIComponent(url.pathname.slice("/api/admin/orders/".length)).trim();
+        const body = await readJson(request);
+        const validStatuses = ["pending", "printing", "shipping", "completed", "cancelled"];
+        const orderStatus = validStatuses.includes(body?.orderStatus) ? body.orderStatus : "pending";
+        const adminNote = typeof body?.adminNote === "string" ? body.adminNote.trim().slice(0, 500) : "";
+        const [result] = await getPool().execute(
+          "UPDATE orders SET order_status = ?, admin_note = ? WHERE order_number = ?",
+          [orderStatus, adminNote, orderNumber]
+        );
+        if (!result.affectedRows) throw createHttpError(404, "Order not found.");
+        return sendJson(response, 200, { ok: true, id: orderNumber, orderStatus, adminNote });
+      }
+      if (request.method === "GET" && url.pathname === "/api/chat") {
+        const user = await findSessionUser(request);
+        if (user.role === "admin") {
+          const targetUserId = url.searchParams.get("userId");
+          const [threads] = await getPool().execute(
+            `SELECT u.id AS userId, u.full_name AS fullName, u.email,
+                    (SELECT m2.message FROM chat_messages m2 WHERE m2.user_id = u.id ORDER BY m2.id DESC LIMIT 1) AS lastMessage,
+                    (SELECT m3.created_at FROM chat_messages m3 WHERE m3.user_id = u.id ORDER BY m3.id DESC LIMIT 1) AS lastAt
+             FROM users u
+             WHERE u.role = 'customer' AND EXISTS (SELECT 1 FROM chat_messages cm WHERE cm.user_id = u.id)
+             ORDER BY lastAt DESC`
+          );
+          let messages = [];
+          if (targetUserId) {
+            const [rows] = await getPool().execute(
+              "SELECT id, user_id AS userId, sender_role AS senderRole, message, created_at AS createdAt FROM chat_messages WHERE user_id = ? ORDER BY id ASC LIMIT 200",
+              [targetUserId]
+            );
+            messages = rows;
+          }
+          return sendJson(response, 200, { threads, messages });
+        }
+        const [rows] = await getPool().execute(
+          "SELECT id, user_id AS userId, sender_role AS senderRole, message, created_at AS createdAt FROM chat_messages WHERE user_id = ? ORDER BY id ASC LIMIT 200",
+          [user.id]
+        );
+        return sendJson(response, 200, { messages: rows });
+      }
+      if (request.method === "POST" && url.pathname === "/api/chat") {
+        const user = await findSessionUser(request);
+        const body = await readJson(request);
+        const message = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";
+        if (!message) throw createHttpError(400, "Message cannot be empty.");
+        const targetUserId = user.role === "admin" ? String(body?.targetUserId || "") : user.id;
+        if (!targetUserId) throw createHttpError(400, "Missing customer targetUserId.");
+        const senderRole = user.role === "admin" ? "admin" : "customer";
+        await getPool().execute(
+          "INSERT INTO chat_messages (user_id, sender_role, message) VALUES (?, ?, ?)",
+          [targetUserId, senderRole, message]
+        );
+        return sendJson(response, 201, { ok: true });
       }
       if (url.pathname.startsWith("/api/")) return sendJson(response, 404, { error: "Not found." });
 

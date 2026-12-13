@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Quản lý đơn hàng và hỗ trợ khách hàng DNT" />
+    <title>Quản lý DNT</title>
+    <link rel="icon" type="image/png" href="logo-dnt.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fjalla+One&family=Grand+Hotel&family=Great+Vibes&family=Manrope:wght@500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=8" />
+    <style>
+      .admin-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 3.5% 64px;
+        display: grid;
+        gap: 20px;
+      }
+
+      .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+      }
+
+      .admin-stat-card {
+        background: #fffdfb;
+        border: 1px solid #eadcdf;
+        border-radius: 8px;
+        padding: 18px 20px;
+      }
+
+      .admin-stat-card span {
+        display: block;
+        font-size: 13px;
+        color: #8b777d;
+        margin-bottom: 6px;
+      }
+
+      .admin-stat-card strong {
+        font-size: 26px;
+        color: #720002;
+      }
+
+      .admin-tabs {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .admin-tab-btn {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 1px solid #eadcdf;
+        border-radius: 6px;
+        background: #fffdfb;
+        color: #49363b;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .admin-tab-btn.active {
+        background: #720002;
+        color: #fff;
+        border-color: #720002;
+      }
+
+      .admin-order-card {
+        background: #fffdfb;
+        border: 1px solid #eadcdf;
+        border-radius: 8px;
+        padding: 20px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .admin-order-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eadcdf;
+      }
+
+      .admin-order-controls {
+        display: grid;
+        grid-template-columns: 220px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding-top: 8px;
+        border-top: 1px solid #f1dcd5;
+      }
+
+      .admin-order-controls select,
+      .admin-order-controls input {
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #eadcdf;
+        border-radius: 4px;
+        background: #fff;
+        color: #49363b;
+      }
+
+      .admin-save-btn {
+        height: 40px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 4px;
+        background: #720002;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .admin-chat-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+        background: #fffdfb;
+        border: 1px solid #eadcdf;
+        border-radius: 10px;
+        overflow: hidden;
+        min-height: 480px;
+      }
+
+      .admin-chat-threads {
+        border-right: 1px solid #eadcdf;
+        background: #fdf5f2;
+        display: grid;
+        align-content: start;
+      }
+
+      .admin-thread-item {
+        padding: 14px 16px;
+        border: 0;
+        border-bottom: 1px solid #eadcdf;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        display: grid;
+        gap: 4px;
+      }
+
+      .admin-thread-item.active {
+        background: #f5cab8;
+      }
+
+      .admin-chat-pane {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 18px;
+        gap: 12px;
+      }
+
+      .admin-chat-msgs {
+        flex: 1;
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        max-height: 360px;
+        overflow-y: auto;
+      }
+
+      .admin-msg {
+        max-width: 78%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .admin-msg.customer {
+        background: #f3dcd5;
+        color: #49363b;
+        justify-self: start;
+      }
+
+      .admin-msg.admin {
+        background: #720002;
+        color: #fff;
+        justify-self: end;
+      }
+
+      .admin-status {
+        padding: 12px 14px;
+        border-radius: 6px;
+        font-size: 14px;
+        display: none;
+      }
+
+      .admin-status.show {
+        display: block;
+      }
+
+      .admin-status.info {
+        background: #fffdfb;
+        border: 1px solid #eadcdf;
+        color: #720002;
+      }
+
+      .admin-status.success {
+        background: #eff7f1;
+        border: 1px solid #b9dfc2;
+        color: #245c34;
+      }
+
+      .admin-status.error {
+        background: #fdf0f1;
+        border: 1px solid #e7b9bf;
+        color: #8c2d3a;
+      }
+
+      @media (max-width: 860px) {
+        .admin-order-controls,
+        .admin-chat-grid {
+          grid-template-columns: 1fr;
+        }
+        .admin-chat-threads {
+          border-right: 0;
+          border-bottom: 1px solid #eadcdf;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="DNT">
+        <span class="brand-mark"><img src="logo-dnt.png" alt="DNT" /></span>
+      </a>
+      <nav class="nav" aria-label="Điều hướng">
+        <a href="index.html">TRANG CHỦ</a>
+        <a href="quanly.html" class="active">QUẢN LÝ DNT</a>
+      </nav>
+      <div class="header-actions">
+        <button class="login-cta-btn" type="button" id="adminLogoutBtn">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section class="figma-banner">
+      <img class="figma-banner-flower-l" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <img class="figma-banner-flower-r" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+      <div class="figma-banner-inner">
+        <h1 class="figma-banner-title">SAVE YOUR DAY</h1>
+        <p class="figma-banner-sub">Bảng điều khiển Quản lý Đơn hàng &amp; Hỗ trợ Khách hàng DNT</p>
+      </div>
+    </section>
+
+    <main class="admin-shell">
+      <div class="admin-status" id="adminStatus" role="status" aria-live="polite"></div>
+
+      <section class="admin-stats">
+        <div class="admin-stat-card">
+          <span>🔔 Đơn mới chờ xác nhận</span>
+          <strong id="statPending">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>🖨 Đang in ấn / Đang giao</span>
+          <strong id="statActive">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>📦 Tổng số đơn hàng</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>💬 Khách hàng nhắn tin</span>
+          <strong id="statChats">0</strong>
+        </div>
+      </section>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="orders">📦 Thông báo &amp; Tiến độ đơn hàng</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="chat">💬 Chatbox với khách hàng</button>
+      </div>
+
+      <section id="adminOrdersPane" style="display:grid;gap:14px;"></section>
+
+      <section id="adminChatPane" hidden>
+        <div class="admin-chat-grid">
+          <aside class="admin-chat-threads" id="adminThreads"></aside>
+          <div class="admin-chat-pane">
+            <div class="admin-chat-msgs" id="adminChatMsgs">
+              <p style="color:#8b777d;">Chọn một khách hàng ở bên trái để xem tin nhắn và phản hồi.</p>
+            </div>
+            <form class="chat-figma-form" id="adminChatForm">
+              <input id="adminChatInput" type="text" placeholder="Nhập tin nhắn trả lời khách hàng..." autocomplete="off" required />
+              <button class="chat-figma-send" type="submit" aria-label="Gửi">➤</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const statusEl = document.getElementById("adminStatus");
+        const ordersPane = document.getElementById("adminOrdersPane");
+        const chatPane = document.getElementById("adminChatPane");
+        let selectedUserId = "";
+
+        function showStatus(msg, type) {
+          statusEl.textContent = msg;
+          statusEl.className = "admin-status show " + type;
+        }
+
+        function formatMoney(v) {
+          return Number(v || 0).toLocaleString("vi-VN") + "đ";
+        }
+
+        document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.adminTab;
+            document.querySelectorAll("[data-admin-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+            ordersPane.hidden = tab !== "orders";
+            chatPane.hidden = tab !== "chat";
+            if (tab === "chat") loadChats();
+          });
+        });
+
+        async function loadOrders() {
+          const res = await fetch("/api/admin/orders");
+          if (!res.ok) {
+            showStatus("Không thể tải danh sách đơn hàng.", "error");
+            return;
+          }
+          const orders = await res.json();
+          const pendingCount = orders.filter((o) => (o.orderStatus || "pending") === "pending").length;
+          const activeCount = orders.filter((o) => ["printing", "shipping"].includes(o.orderStatus)).length;
+          document.getElementById("statPending").textContent = pendingCount;
+          document.getElementById("statActive").textContent = activeCount;
+          document.getElementById("statTotal").textContent = orders.length;
+
+          if (!orders.length) {
+            ordersPane.innerHTML = `<div class="admin-order-card"><p style="margin:0;color:#8b777d;">Chưa có đơn hàng nào từ khách hàng.</p></div>`;
+            return;
+          }
+
+          ordersPane.innerHTML = orders.map((order) => {
+            const itemsText = (order.items || [])
+              .map((i) => `${i.name} × ${i.quantity}${i.coupleName ? ` (${i.coupleName})` : ""}`)
+              .join("<br/>");
+            const cur = order.orderStatus || "pending";
+            return `
+              <article class="admin-order-card" data-order-id="${order.id}">
+                <div class="admin-order-head">
+                  <div>
+                    <strong style="color:#720002;font-size:16px;">Đơn ${order.id}</strong>
+                    <span style="margin-left:10px;font-size:13px;color:#8b777d;">${new Date(order.createdAt).toLocaleString("vi-VN")}</span>
+                  </div>
+                  <strong style="color:#e63946;font-size:16px;">${formatMoney(order.total)}</strong>
+                </div>
+                <div style="font-size:14px;display:grid;gap:4px;">
+                  <div><strong>Khách hàng:</strong> ${order.name} · ${order.phone} · ${order.email}</div>
+                  <div><strong>Địa chỉ giao:</strong> ${order.address}</div>
+                  <div><strong>Chi tiết thiệp:</strong><br/>${itemsText}</div>
+                </div>
+                <div class="admin-order-controls">
+                  <select class="order-status-select">
+                    <option value="pending" ${cur === "pending" ? "selected" : ""}>Chờ xác nhận</option>
+                    <option value="printing" ${cur === "printing" ? "selected" : ""}>Đang in ấn</option>
+                    <option value="shipping" ${cur === "shipping" ? "selected" : ""}>Đang giao</option>
+                    <option value="completed" ${cur === "completed" ? "selected" : ""}>Hoàn thành</option>
+                    <option value="cancelled" ${cur === "cancelled" ? "selected" : ""}>Đã hủy</option>
+                  </select>
+                  <input type="text" class="order-note-input" value="${String(order.adminNote || "").replace(/"/g, "&quot;")}" placeholder="Ghi chú tiến độ báo về cho khách hàng..." />
+                  <button type="button" class="admin-save-btn">Cập nhật &amp; Báo khách</button>
+                </div>
+              </article>
+            `;
+          }).join("");
+
+          ordersPane.querySelectorAll(".admin-save-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const card = btn.closest(".admin-order-card");
+              const orderId = card.dataset.orderId;
+              const orderStatus = card.querySelector(".order-status-select").value;
+              const adminNote = card.querySelector(".order-note-input").value.trim();
+              btn.disabled = true;
+              try {
+                const r = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ orderStatus, adminNote })
+                });
+                if (!r.ok) throw new Error();
+                showStatus(`Đã cập nhật tiến độ đơn ${orderId} và gửi thông báo về hồ sơ khách hàng.`, "success");
+                loadOrders();
+              } catch (_) {
+                showStatus("Cập nhật thất bại. Vui lòng thử lại.", "error");
+                btn.disabled = false;
+              }
+            });
+          });
+        }
+
+        async function loadChats() {
+          const qs = selectedUserId ? `?userId=${encodeURIComponent(selectedUserId)}` : "";
+          const res = await fetch(`/api/chat${qs}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const threads = data.threads || [];
+          document.getElementById("statChats").textContent = threads.length;
+          const threadsEl = document.getElementById("adminThreads");
+
+          if (!threads.length) {
+            threadsEl.innerHTML = `<p style="padding:16px;margin:0;color:#8b777d;">Chưa có khách hàng nào nhắn tin.</p>`;
+            return;
+          }
+          if (!selectedUserId) {
+            selectedUserId = threads[0].userId;
+            return loadChats();
+          }
+
+          threadsEl.innerHTML = threads.map((t) => `
+            <button type="button" class="admin-thread-item ${t.userId === selectedUserId ? "active" : ""}" data-uid="${t.userId}">
+              <strong style="color:#720002;font-size:14px;">${t.fullName || t.email}</strong>
+              <small style="color:#8b777d;">${t.email}</small>
+              <span style="font-size:12px;color:#49363b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.lastMessage || ""}</span>
+            </button>
+          `).join("");
+
+          threadsEl.querySelectorAll("[data-uid]").forEach((b) => {
+            b.addEventListener("click", () => {
+              selectedUserId = b.dataset.uid;
+              loadChats();
+            });
+          });
+
+          const msgsEl = document.getElementById("adminChatMsgs");
+          const msgs = data.messages || [];
+          msgsEl.innerHTML = msgs.length
+            ? msgs.map((m) => `<div class="admin-msg ${m.senderRole}">${m.message}</div>`).join("")
+            : `<p style="color:#8b777d;">Chưa có tin nhắn.</p>`;
+          msgsEl.scrollTop = msgsEl.scrollHeight;
+        }
+
+        document.getElementById("adminChatForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!selectedUserId) return;
+          const input = document.getElementById("adminChatInput");
+          const message = input.value.trim();
+          if (!message) return;
+          input.value = "";
+          await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ targetUserId: selectedUserId, message })
+          });
+          loadChats();
+        });
+
+        document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          window.location.href = "dangnhap.html";
+        });
+
+        async function init() {
+          const res = await fetch("/api/auth/session");
+          const data = await res.json().catch(() => ({}));
+          if (!data.user || data.user.role !== "admin") {
+            window.location.href = "dangnhap.html";
+            return;
+          }
+          await Promise.all([loadOrders(), loadChats()]);
+          window.setInterval(() => {
+            loadOrders();
+            if (!chatPane.hidden) loadChats();
+          }, 8000);
+        }
+
+        init();
+      })();
+    </script>
+    <script src="footer.js?v=8"></script>
+  </body>
+</html>

@@ -580,12 +580,13 @@
           const listEl = document.getElementById("ordersList");
           const keyword = document.getElementById("orderSearchInput").value.trim().toLowerCase();
           const filtered = allOrders.filter((order) => {
-            const status = order.order_status || "pending";
+            const status = order.orderStatus || order.order_status || "pending";
             const matchTab = currentFilter === "all" || status === currentFilter;
+            const orderCode = String(order.id || order.order_number || "").toLowerCase();
             const matchText =
               !keyword ||
-              String(order.order_number || "").toLowerCase().includes(keyword) ||
-              (order.items || []).some((i) => String(i.product_name || "").toLowerCase().includes(keyword));
+              orderCode.includes(keyword) ||
+              (order.items || []).some((i) => String(i.name || i.product_name || "").toLowerCase().includes(keyword));
             return matchTab && matchText;
           });
 
@@ -596,10 +597,12 @@
 
           listEl.innerHTML = filtered
             .map((order) => {
-              const subtotal = Number(order.total_amount || 0);
+              const subtotal = Number(order.total ?? order.total_amount ?? 0);
               const shippingFee = 30000;
               const vat = Math.round(subtotal * 0.08);
               const grandTotal = subtotal + shippingFee + vat;
+              const statusKey = order.orderStatus || order.order_status || "pending";
+              const created = order.createdAt || order.created_at;
               const progressMap = {
                 pending: "Chờ xác nhận & kiểm tra file in",
                 printing: "Đang in ấn tại xưởng DNT",
@@ -607,26 +610,28 @@
                 completed: "Giao hàng thành công",
                 cancelled: "Đã hủy"
               };
-              const progressText = progressMap[order.order_status || "pending"] || "Đang xử lý";
+              const progressText = progressMap[statusKey] || "Đang xử lý";
               const itemsHtml = (order.items || [])
-                .map((item) => `<div><strong>${item.product_name}</strong> × ${item.quantity}</div>`)
+                .map((item) => `<div><strong>${item.name || item.product_name}</strong> × ${item.quantity}</div>`)
                 .join("");
+              const adminNote = order.adminNote || order.admin_note || "";
 
               return `
                 <article class="order-item-card">
                   <div class="order-item-head">
-                    <span>Mã đơn: <strong>${order.order_number || order.id}</strong></span>
+                    <span>Mã đơn: <strong>${order.id || order.order_number}</strong></span>
                     <span class="order-progress">Tiến độ: ${progressText}</span>
                   </div>
                   <div>${itemsHtml || "Đơn đặt in thiệp DNT"}</div>
                   <div class="order-meta-grid">
-                    <div><strong>Ngày đặt:</strong> ${formatDate(order.created_at)}</div>
-                    <div><strong>Dự kiến nhận:</strong> ${addDays(order.created_at, 4)}</div>
+                    <div><strong>Ngày đặt:</strong> ${formatDate(created)}</div>
+                    <div><strong>Dự kiến nhận:</strong> ${addDays(created, 4)}</div>
                     <div><strong>Phí giao hàng:</strong> ${formatMoney(shippingFee)}</div>
                     <div><strong>VAT (8%):</strong> ${formatMoney(vat)}</div>
                   </div>
                   <div class="order-note-box">
-                    <strong>Ghi chú khách hàng cần làm:</strong> Kiểm tra lại thông tin tên, ngày giờ trên thiệp và giữ liên lạc qua số điện thoại khi xưởng xác nhận mẫu in.
+                    <strong>${adminNote ? "Thông báo từ Quản lý DNT:" : "Ghi chú khách hàng cần làm:"}</strong>
+                    ${adminNote || "Kiểm tra lại thông tin tên, ngày giờ trên thiệp và giữ liên lạc qua số điện thoại khi xưởng xác nhận mẫu in."}
                   </div>
                   <div class="order-total-row">
                     <span style="font-size:13px;color:var(--muted);">Đã bao gồm phí giao hàng & VAT 8%</span>
@@ -642,7 +647,7 @@
           const favEl = document.getElementById("favoritesList");
           let saved = [];
           try {
-            saved = JSON.parse(localStorage.getItem("eclatSavedDesigns") || "[]");
+            saved = JSON.parse(localStorage.getItem("eclatSaved") || "[]");
           } catch (_) {
             saved = [];
           }
@@ -710,8 +715,23 @@
             document.getElementById("addrDefault").value = data.user.address || "";
 
             const ordRes = await fetch("/api/orders");
-            const ordData = await ordRes.json().catch(() => ({}));
-            allOrders = ordData.orders || [];
+            const ordData = await ordRes.json().catch(() => []);
+            allOrders = Array.isArray(ordData) ? ordData : (ordData.orders || []);
+            const notifCard = document.querySelector("#section-notifications .order-note-box");
+            if (notifCard && allOrders.length) {
+              const progressLabels = {
+                pending: "Chờ xác nhận & kiểm tra file in",
+                printing: "Đang in ấn tại xưởng DNT",
+                shipping: "Đang giao hàng",
+                completed: "Giao hàng thành công",
+                cancelled: "Đã hủy"
+              };
+              notifCard.innerHTML = allOrders.slice(0, 5).map((o) => {
+                const st = progressLabels[o.orderStatus || "pending"] || "Đang xử lý";
+                const note = o.adminNote ? ` — Ghi chú: ${o.adminNote}` : "";
+                return `<div style="padding:6px 0;border-bottom:1px solid #eadcdf;"><strong>Đơn ${o.id}</strong>: ${st}${note}</div>`;
+              }).join("");
+            }
             renderOrders();
             renderFavorites();
           } catch (_) {

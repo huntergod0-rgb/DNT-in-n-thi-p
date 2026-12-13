@@ -400,10 +400,10 @@
               showStatus(data.error || "Email hoặc mật khẩu không đúng.", "error");
               return;
             }
-            showStatus("Đăng nhập thành công! Đang chuyển về trang chủ...", "success");
+            showStatus("Đăng nhập thành công! Đang chuyển hướng...", "success");
             setTimeout(() => {
-              window.location.href = "index.html";
-            }, 700);
+              window.location.href = data.user?.role === "admin" ? "quanly.html" : "index.html";
+            }, 600);
           } catch (_) {
             showStatus("Không thể kết nối máy chủ. Hãy kiểm tra server Node.js.", "error");
           }

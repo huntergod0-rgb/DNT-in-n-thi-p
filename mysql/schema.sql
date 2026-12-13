@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name VARCHAR(120) NOT NULL,
   phone VARCHAR(32) NOT NULL DEFAULT '',
   address VARCHAR(500) NOT NULL DEFAULT '',
+  role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY users_email_unique (email)
@@ -54,6 +55,8 @@ CREATE TABLE IF NOT EXISTS orders (
   currency CHAR(3) NOT NULL DEFAULT 'VND',
   payment_method VARCHAR(40) NOT NULL DEFAULT 'unconfigured',
   payment_status ENUM('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
+  order_status ENUM('pending', 'printing', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+  admin_note VARCHAR(500) NOT NULL DEFAULT '',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY orders_number_unique (order_number),
   KEY orders_user_created_index (user_id, created_at),
@@ -73,4 +76,14 @@ CREATE TABLE IF NOT EXISTS order_items (
   KEY order_items_order_id_index (order_id),
   CONSTRAINT order_items_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
   CONSTRAINT order_items_product_fk FOREIGN KEY (product_name) REFERENCES products(product_name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  sender_role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+  message VARCHAR(1000) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY chat_messages_user_created_index (user_id, created_at),
+  CONSTRAINT chat_messages_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

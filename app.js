@@ -199,7 +199,11 @@ function updateHeader() {
   if (registerLink) registerLink.hidden = true;
   if (cartButton) cartButton.hidden = !currentUser;
   if (cartNavLink) cartNavLink.hidden = !currentUser;
-  if (profileAvatarLink) profileAvatarLink.hidden = !currentUser;
+  if (profileAvatarLink) {
+    profileAvatarLink.hidden = !currentUser;
+    profileAvatarLink.href = currentSession?.role === "admin" ? "quanly.html" : "hosokhachhang.html";
+    profileAvatarLink.title = currentSession?.role === "admin" ? "Trang quản lý DNT" : "Hồ sơ khách hàng";
+  }
   document.querySelectorAll("#mainNav a").forEach((link) => {
     link.classList.toggle("active", link.getAttribute("href") === "#" + routeName());
   });
@@ -1175,6 +1179,10 @@ function bindAuthForm(form) {
       ordersLoadError = false;
       const returnTo = sessionStorage.getItem("eclatReturnTo") || "account";
       closeAuthDialog();
+      if (result.user?.role === "admin") {
+        window.location.href = "quanly.html";
+        return;
+      }
       returnAfterAuthentication(returnTo);
     } catch (error) {
       showToast(error.message || "Không thể hoàn tất yêu cầu xác thực.");
@@ -1215,11 +1223,31 @@ function bindChatbox() {
     return "Cảm ơn bạn đã nhắn cho DNT! Bạn có thể chọn mẫu tại mục Mẫu thiệp hoặc liên hệ hotline để được tư vấn thêm.";
   };
 
+  const loadDbMessages = async () => {
+    if (!currentUser) return;
+    try {
+      const data = await apiRequest("/api/chat");
+      const list = data.messages || [];
+      if (!list.length) return;
+      messages.innerHTML = "";
+      list.forEach((m) => appendMessage(m.senderRole === "admin" ? "bot" : "user", m.message));
+    } catch (_) {}
+  };
+  loadDbMessages();
+
+  const sendToServer = async (text) => {
+    if (!currentUser) return;
+    try {
+      await apiRequest("/api/chat", { method: "POST", body: JSON.stringify({ message: text }) });
+    } catch (_) {}
+  };
+
   document.querySelectorAll("[data-chat-prompt]").forEach((chip) => {
     chip.addEventListener("click", () => {
       const prompt = chip.dataset.chatPrompt;
       appendMessage("user", prompt);
-      appendMessage("bot", replyFor(prompt));
+      sendToServer(prompt);
+      if (!currentUser) appendMessage("bot", replyFor(prompt));
     });
   });
 
@@ -1229,7 +1257,8 @@ function bindChatbox() {
     if (!text) return;
     appendMessage("user", text);
     input.value = "";
-    appendMessage("bot", replyFor(text));
+    sendToServer(text);
+    if (!currentUser) appendMessage("bot", replyFor(text));
   });
 }
 
