@@ -99,6 +99,27 @@ function getRecommendedProducts(baseProduct = null, limit = 4) {
     .map((item) => item.product);
 }
 
+function computeCartSummary(subtotal) {
+  const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? Math.round(subtotal) : 0;
+  const shippingFee = safeSubtotal > 0 ? 30000 : 0;
+  const vatAmount = Math.round(safeSubtotal * 0.08);
+  return {
+    subtotal: safeSubtotal,
+    shippingFee,
+    vatAmount,
+    total: safeSubtotal + shippingFee + vatAmount
+  };
+}
+
+function renderOrderSummaryRows(summary) {
+  return `
+    <div class="summary-row"><span>Tạm tính</span><strong>${formatVnd(summary.subtotal)}</strong></div>
+    <div class="summary-row"><span>Phí giao hàng</span><span>${formatVnd(summary.shippingFee)}</span></div>
+    <div class="summary-row"><span>VAT (8%)</span><span>${formatVnd(summary.vatAmount)}</span></div>
+    <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(summary.total)}</span></div>
+  `;
+}
+
 function renderProductCard(product, index = 0) {
   return `
     <article class="product-card" data-name="${escapeHtml(product.name)}" data-index="${index}" data-search="${escapeHtml(`${product.name} ${product.style}`.toLowerCase())}">
@@ -710,6 +731,7 @@ function cartPage() {
   }
   const allChecked = cart.every((item) => item.selected !== false);
   const selectedSubtotal = cart.reduce((sum, item) => sum + (item.selected === false ? 0 : item.total), 0);
+  const summary = computeCartSummary(selectedSubtotal);
   return `
     <section class="page">
       ${figmaBanner("Những thiết kế bạn đã chọn")}
@@ -754,9 +776,7 @@ function cartPage() {
           </div>
 
           <aside class="commerce-summary-card">
-            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(selectedSubtotal)}</strong></div>
-            <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
-            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(selectedSubtotal)}</span></div>
+            ${renderOrderSummaryRows(summary)}
             <a class="commerce-pay-btn" href="#checkout">Thanh toán</a>
           </aside>
         </div>
@@ -768,6 +788,7 @@ function cartPage() {
 function checkoutPage() {
   if (!cart.length) return `<section class="page">${figmaBanner("Những thiết kế bạn đã chọn")}<div class="commerce-figma-wrap"><h2 class="commerce-figma-title">Giỏ hàng đang trống</h2><a class="commerce-pay-btn" href="#collections" style="width:auto;padding:0 24px;">Chọn mẫu thiệp</a></div></section>`;
   const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const summary = computeCartSummary(subtotal);
   const profile = currentSession || {};
   return `
     <section class="page">
@@ -817,9 +838,7 @@ function checkoutPage() {
           </div>
 
           <aside class="commerce-summary-card">
-            <div class="summary-row"><span>Tổng cộng</span><strong>${formatVnd(subtotal)}</strong></div>
-            <div class="summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
-            <div class="summary-row total"><span>Tổng cộng</span><span class="commerce-price-red">${formatVnd(subtotal)}</span></div>
+            ${renderOrderSummaryRows(summary)}
             <button class="commerce-pay-btn" type="submit">Thanh toán</button>
           </aside>
         </form>

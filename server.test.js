@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { createServer } from "./server.js";
+import { computeOrderTotals, createServer } from "./server.js";
 
 let server;
 let origin;
@@ -56,4 +56,14 @@ test("static source files are served and Supabase config is removed", async () =
 
   const legacyConfig = await fetch(`${origin}/api/config`);
   assert.equal(legacyConfig.status, 404);
+});
+
+test("computeOrderTotals adds shipping fee and 8% VAT consistently", () => {
+  assert.deepEqual(computeOrderTotals(0), { subtotal: 0, shippingFee: 0, vatAmount: 0, total: 0 });
+  assert.deepEqual(computeOrderTotals(320000), {
+    subtotal: 320000,
+    shippingFee: 30000,
+    vatAmount: 25600,
+    total: 375600
+  });
 });

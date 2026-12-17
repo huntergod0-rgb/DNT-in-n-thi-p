@@ -597,10 +597,11 @@
 
           listEl.innerHTML = filtered
             .map((order) => {
-              const subtotal = Number(order.total ?? order.total_amount ?? 0);
-              const shippingFee = 30000;
-              const vat = Math.round(subtotal * 0.08);
-              const grandTotal = subtotal + shippingFee + vat;
+              const itemsSubtotal = (order.items || []).reduce((sum, item) => sum + Number(item.total || 0), 0);
+              const subtotal = Number(order.subtotal ?? (itemsSubtotal || order.total || order.total_amount || 0));
+              const shippingFee = Number(order.shippingFee ?? (subtotal > 0 ? 30000 : 0));
+              const vat = Number(order.vatAmount ?? Math.round(subtotal * 0.08));
+              const grandTotal = Number(order.total ?? (subtotal + shippingFee + vat));
               const statusKey = order.orderStatus || order.order_status || "pending";
               const created = order.createdAt || order.created_at;
               const progressMap = {

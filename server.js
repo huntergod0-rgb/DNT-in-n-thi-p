@@ -231,7 +231,26 @@ function validateOrderRequest(body, user) {
   });
 }
 
+const SHIPPING_FEE_VND = 30000;
+const VAT_RATE = 0.08;
+
+export function computeOrderTotals(subtotal) {
+  const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? Math.round(subtotal) : 0;
+  const shippingFee = safeSubtotal > 0 ? SHIPPING_FEE_VND : 0;
+  const vatAmount = Math.round(safeSubtotal * VAT_RATE);
+  return {
+    subtotal: safeSubtotal,
+    shippingFee,
+    vatAmount,
+    total: safeSubtotal + shippingFee + vatAmount
+  };
+}
+
 function mapOrder(row, items) {
+  const itemsSubtotal = items.reduce((sum, item) => sum + Number(item.line_total || 0), 0);
+  const pricing = computeOrderTotals(itemsSubtotal);
+  const storedTotal = Number(row.total_amount);
+  const grandTotal = storedTotal > itemsSubtotal ? storedTotal : pricing.total;
   return {
     id: row.order_number,
     createdAt: row.created_at,
@@ -243,7 +262,10 @@ function mapOrder(row, items) {
     paymentStatus: row.payment_status,
     orderStatus: row.order_status || "pending",
     adminNote: row.admin_note || "",
-    total: Number(row.total_amount),
+    subtotal: pricing.subtotal,
+    shippingFee: pricing.shippingFee,
+    vatAmount: pricing.vatAmount,
+    total: grandTotal,
     items: items.map((item) => ({
       name: item.product_name,
       quantity: item.quantity,
@@ -302,6 +324,7 @@ async function createOrder(user, body) {
       pricedItems.push({ ...item, unitPrice, lineTotal });
     }
     if (!Number.isSafeInteger(total)) throw createHttpError(400, "The order total is invalid.");
+    const pricing = computeOrderTotals(total);
 
     const orderId = randomUUID();
     const orderNumber = `SDY-${randomBytes(4).toString("hex").toUpperCase()}`;
@@ -309,7 +332,7 @@ async function createOrder(user, body) {
       `INSERT INTO orders
        (id, order_number, user_id, customer_name, customer_phone, customer_email, shipping_address, total_amount)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [orderId, orderNumber, user.id, body.name.trim(), body.phone.trim(), body.email.trim().toLowerCase(), body.address.trim(), total]
+      [orderId, orderNumber, user.id, body.name.trim(), body.phone.trim(), body.email.trim().toLowerCase(), body.address.trim(), pricing.total]
     );
     for (const item of pricedItems) {
       await connection.execute(
