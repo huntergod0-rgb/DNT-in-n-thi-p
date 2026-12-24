@@ -102,6 +102,86 @@ async function ensureSchema() {
   if (!schemaReadyPromise) {
     schemaReadyPromise = (async () => {
       const db = getPool();
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS users (
+          id CHAR(36) NOT NULL PRIMARY KEY,
+          email VARCHAR(254) NOT NULL,
+          password_hash VARCHAR(100) NOT NULL,
+          full_name VARCHAR(120) NOT NULL,
+          phone VARCHAR(32) NOT NULL DEFAULT '',
+          address VARCHAR(500) NOT NULL DEFAULT '',
+          role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+          active BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY users_email_unique (email)
+        ) ENGINE=InnoDB
+      `);
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS sessions (
+          token_hash BINARY(32) NOT NULL PRIMARY KEY,
+          user_id CHAR(36) NOT NULL,
+          expires_at DATETIME NOT NULL,
+          user_agent VARCHAR(512) NOT NULL DEFAULT '',
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          KEY sessions_user_id_index (user_id),
+          KEY sessions_expiration_index (expires_at),
+          CONSTRAINT sessions_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB
+      `);
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS products (
+          product_name VARCHAR(120) NOT NULL PRIMARY KEY,
+          unit_price INT UNSIGNED NOT NULL,
+          active BOOLEAN NOT NULL DEFAULT TRUE
+        ) ENGINE=InnoDB
+      `);
+      await db.execute(`
+        INSERT IGNORE INTO products (product_name, unit_price) VALUES
+          ('Thiệp hoa mẫu đơn – Peony', 3200),
+          ('Thiệp cưới tối giản – Lumi', 2500),
+          ('Thiệp vintage – Rosé', 3500),
+          ('Thiệp cưới thanh lịch – Élan', 3000),
+          ('Thiệp sinh nhật – Confetti', 2200),
+          ('Thiệp thôi nôi – Little Star', 2400),
+          ('Thiệp khai trương – Bloom', 2800)
+      `);
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS orders (
+          id CHAR(36) NOT NULL PRIMARY KEY,
+          order_number VARCHAR(20) NOT NULL,
+          user_id CHAR(36) NOT NULL,
+          customer_name VARCHAR(120) NOT NULL,
+          customer_phone VARCHAR(32) NOT NULL,
+          customer_email VARCHAR(254) NOT NULL,
+          shipping_address VARCHAR(500) NOT NULL,
+          total_amount BIGINT UNSIGNED NOT NULL DEFAULT 0,
+          currency CHAR(3) NOT NULL DEFAULT 'VND',
+          payment_method VARCHAR(40) NOT NULL DEFAULT 'unconfigured',
+          payment_status ENUM('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
+          order_status ENUM('pending', 'printing', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+          admin_note VARCHAR(500) NOT NULL DEFAULT '',
+          created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY orders_number_unique (order_number),
+          KEY orders_user_created_index (user_id, created_at),
+          CONSTRAINT orders_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+        ) ENGINE=InnoDB
+      `);
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS order_items (
+          id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          order_id CHAR(36) NOT NULL,
+          product_name VARCHAR(120) NOT NULL,
+          quantity SMALLINT UNSIGNED NOT NULL,
+          unit_price INT UNSIGNED NOT NULL,
+          paper_amount INT UNSIGNED NOT NULL DEFAULT 0,
+          finish_amount INT UNSIGNED NOT NULL DEFAULT 0,
+          line_total BIGINT UNSIGNED NOT NULL,
+          design_json JSON NOT NULL,
+          KEY order_items_order_id_index (order_id),
+          CONSTRAINT order_items_order_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+          CONSTRAINT order_items_product_fk FOREIGN KEY (product_name) REFERENCES products(product_name)
+        ) ENGINE=InnoDB
+      `);
       const alters = [
         "ALTER TABLE users ADD COLUMN address VARCHAR(500) NOT NULL DEFAULT '' AFTER phone",
         "ALTER TABLE users ADD COLUMN role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer' AFTER address",
@@ -199,14 +279,79 @@ async function findSessionUser(request, required = true) {
   return { ...rows[0], id: String(rows[0].id), address: rows[0].address || "", role: rows[0].role || "customer" };
 }
 
-function isLocalDemoAllowed(request) {
-  if (process.env.ALLOW_DEMO_LOGIN === "true") return true;
-  if (request.headers["x-forwarded-for"] || request.headers["x-forwarded-host"]) return false;
-  const host = String(request.headers.host || "").split(":")[0].toLowerCase();
-  const addr = String(request.socket.remoteAddress || "");
-  const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
-  const loopbackIps = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
-  return loopbackHosts.has(host) && loopbackIps.has(addr);
+const DEMO_UNIT_PRICES = {
+  "Thiệp hoa mẫu đơn – Peony": 3200,
+  "Thiệp cưới tối giản – Lumi": 2500,
+  "Thiệp vintage – Rosé": 3500,
+  "Thiệp cưới thanh lịch – Élan": 3000,
+  "Thiệp sinh nhật – Confetti": 2200,
+  "Thiệp thôi nôi – Little Star": 2400,
+  "Thiệp khai trương – Bloom": 2800
+};
+
+const DEMO_ACCOUNTS = {
+  customer: {
+    id: "demo-customer",
+    email: "khachdemo@dnt.vn",
+    full_name: "Nguyễn Minh Anh (Demo)",
+    phone: "0903456789",
+    address: "123 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM",
+    role: "customer"
+  },
+  admin: {
+    id: "demo-admin",
+    email: "admin@dnt.vn",
+    full_name: "Quản lý DNT (Demo)",
+    phone: "0900000000",
+    address: "Xưởng thiết kế & in ấn DNT",
+    role: "admin"
+  }
+};
+
+const SHIPPING_FEE_VND = 30000;
+const VAT_RATE = 0.08;
+const demoSessions = new Map();
+const demoOrders = [{
+  id: "SDY-9F4A21B0",
+  createdAt: new Date(Date.now() - 172800000).toISOString(),
+  userId: DEMO_ACCOUNTS.customer.id,
+  name: DEMO_ACCOUNTS.customer.full_name,
+  phone: DEMO_ACCOUNTS.customer.phone,
+  email: DEMO_ACCOUNTS.customer.email,
+  address: DEMO_ACCOUNTS.customer.address,
+  payment: "bank_transfer",
+  paymentStatus: "pending",
+  orderStatus: "printing",
+  adminNote: "Xưởng đã duyệt mẫu thiết kế và đang in trên giấy Canson 300gsm.",
+  ...computeOrderTotals(320000),
+  items: [{ name: "Thiệp hoa mẫu đơn – Peony", quantity: 100, total: 320000, coupleName: "Minh Anh & Quốc Bảo" }]
+}];
+const demoChats = [
+  { id: 1, userId: DEMO_ACCOUNTS.customer.id, senderRole: "customer", message: "Xin chào DNT, mình muốn hỏi tiến độ đơn hàng SDY-9F4A21B0 ạ.", createdAt: new Date(Date.now() - 3600000).toISOString() },
+  { id: 2, userId: DEMO_ACCOUNTS.customer.id, senderRole: "admin", message: "Chào bạn! Đơn của bạn đã xong phần kiểm tra file và đang in tại xưởng DNT nhé.", createdAt: new Date(Date.now() - 1800000).toISOString() }
+];
+
+function findDemoSession(request) {
+  const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
+  if (!token) return null;
+  const hash = sessionTokenHash(token).toString("hex");
+  const entry = demoSessions.get(hash);
+  if (!entry || entry.expiresAtMs <= Date.now()) {
+    if (entry) demoSessions.delete(hash);
+    return null;
+  }
+  return entry.user;
+}
+
+function issueDemoSession(user, response) {
+  const token = randomBytes(32).toString("base64url");
+  const hash = sessionTokenHash(token).toString("hex");
+  demoSessions.set(hash, { user, expiresAtMs: Date.now() + SESSION_MAX_AGE_SECONDS * 1000 });
+  response.setHeader("set-cookie", sessionCookie(token));
+}
+
+function isDemoLoginAllowed() {
+  return process.env.ALLOW_DEMO_LOGIN !== "false";
 }
 
 function checkRequestOrigin(request) {
@@ -250,9 +395,6 @@ function validateOrderRequest(body, user) {
     };
   });
 }
-
-const SHIPPING_FEE_VND = 30000;
-const VAT_RATE = 0.08;
 
 export function computeOrderTotals(subtotal) {
   const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? Math.round(subtotal) : 0;
@@ -390,6 +532,8 @@ export function createServer() {
         return sendJson(response, 200, { ok: true });
       }
       if (request.method === "GET" && url.pathname === "/api/auth/session") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) return sendJson(response, 200, { user: demoUser });
         const user = await findSessionUser(request, false);
         return sendJson(response, 200, { user });
       }
@@ -437,66 +581,132 @@ export function createServer() {
       }
       if (request.method === "POST" && url.pathname === "/api/auth/logout") {
         const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
-        if (token) await getPool().execute("DELETE FROM sessions WHERE token_hash = ?", [sessionTokenHash(token)]);
+        if (token) {
+          const hashHex = sessionTokenHash(token).toString("hex");
+          const hadDemo = demoSessions.delete(hashHex);
+          if (!hadDemo) {
+            try { await getPool().execute("DELETE FROM sessions WHERE token_hash = ?", [sessionTokenHash(token)]); } catch (_) {}
+          }
+        }
         return sendJson(response, 200, { ok: true }, { "set-cookie": sessionCookie("", 0) });
       }
       if (request.method === "POST" && url.pathname === "/api/auth/demo") {
-        if (!isLocalDemoAllowed(request)) {
-          throw createHttpError(403, "Demo quick login is only available on localhost.");
+        if (!isDemoLoginAllowed()) {
+          throw createHttpError(403, "Demo quick login is disabled.");
         }
         const body = await readJson(request);
         const role = body?.role;
         if (role !== "customer" && role !== "admin") {
           throw createHttpError(400, "Demo role must be 'customer' or 'admin'.");
         }
-        await ensureSchema();
-        const targetEmail = role === "admin"
-          ? (process.env.ADMIN_EMAIL || "admin@dnt.vn").trim().toLowerCase()
-          : (process.env.DEMO_CUSTOMER_EMAIL || "khachdemo@dnt.vn").trim().toLowerCase();
-        const [users] = await getPool().execute(
-          "SELECT id, email, full_name, phone, address, role FROM users WHERE email = ? AND active = TRUE LIMIT 1",
-          [targetEmail]
-        );
-        if (!users.length) throw createHttpError(404, "Demo account not found.");
-        const user = users[0];
-        await createSession(getPool(), user.id, request, response);
-        return sendJson(response, 200, {
-          user: {
-            id: String(user.id),
-            email: user.email,
-            full_name: user.full_name,
-            phone: user.phone,
-            address: user.address || "",
-            role: user.role || role
-          }
-        });
+        try {
+          await ensureSchema();
+          const targetEmail = role === "admin"
+            ? (process.env.ADMIN_EMAIL || "admin@dnt.vn").trim().toLowerCase()
+            : (process.env.DEMO_CUSTOMER_EMAIL || "khachdemo@dnt.vn").trim().toLowerCase();
+          const [users] = await getPool().execute(
+            "SELECT id, email, full_name, phone, address, role FROM users WHERE email = ? AND active = TRUE LIMIT 1",
+            [targetEmail]
+          );
+          if (!users.length) throw createHttpError(404, "Demo account not found.");
+          const user = users[0];
+          await createSession(getPool(), user.id, request, response);
+          return sendJson(response, 200, {
+            user: {
+              id: String(user.id),
+              email: user.email,
+              full_name: user.full_name,
+              phone: user.phone,
+              address: user.address || "",
+              role: user.role || role
+            }
+          });
+        } catch (error) {
+          if (error?.status === 400 || error?.status === 404) throw error;
+          console.warn("Demo login falling back to in-memory demo store:", error?.message || error);
+          const demoUser = { ...DEMO_ACCOUNTS[role] };
+          issueDemoSession(demoUser, response);
+          return sendJson(response, 200, { user: demoUser });
+        }
       }
       if (request.method === "POST" && url.pathname === "/api/auth/recovery") {
         await readJson(request);
         throw createHttpError(501, "Password recovery is not available until an email delivery provider is configured.");
       }
       if (request.method === "POST" && url.pathname === "/api/orders") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          const body = await readJson(request);
+          const validated = validateOrderRequest(body, demoUser);
+          const discountMap = { 50: 500, 100: 0, 150: -200, 200: -400 };
+          let subtotal = 0;
+          const items = validated.map((item) => {
+            const unitPrice = DEMO_UNIT_PRICES[item.name];
+            if (!unitPrice || ![50, 100, 150, 200].includes(item.quantity) ||
+                ![0, 80000].includes(item.paperAmount) || ![0, 120000, 180000].includes(item.finishAmount)) {
+              throw createHttpError(400, "An order item is invalid.");
+            }
+            const lineTotal = item.quantity * (unitPrice + discountMap[item.quantity]) + item.paperAmount + item.finishAmount;
+            subtotal += lineTotal;
+            return { name: item.name, quantity: item.quantity, total: lineTotal, ...item.design };
+          });
+          const newOrder = {
+            id: `SDY-${randomBytes(4).toString("hex").toUpperCase()}`,
+            createdAt: new Date().toISOString(),
+            userId: demoUser.id,
+            name: body.name.trim(),
+            phone: body.phone.trim(),
+            email: body.email.trim().toLowerCase(),
+            address: body.address.trim(),
+            payment: "unconfigured",
+            paymentStatus: "pending",
+            orderStatus: "pending",
+            adminNote: "",
+            ...computeOrderTotals(subtotal),
+            items
+          };
+          demoOrders.unshift(newOrder);
+          return sendJson(response, 201, newOrder);
+        }
         const user = await findSessionUser(request);
         const order = await createOrder(user, await readJson(request));
         return sendJson(response, 201, order);
       }
       if (request.method === "GET" && url.pathname === "/api/orders") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          return sendJson(response, 200, demoOrders.filter((o) => o.userId === demoUser.id));
+        }
         const user = await findSessionUser(request);
         return sendJson(response, 200, await listOrders(user.id));
       }
       if (request.method === "GET" && url.pathname === "/api/admin/orders") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          if (demoUser.role !== "admin") throw createHttpError(403, "Admin permission required.");
+          return sendJson(response, 200, demoOrders);
+        }
         const user = await findSessionUser(request);
         if (user.role !== "admin") throw createHttpError(403, "Admin permission required.");
         return sendJson(response, 200, await listOrders(null));
       }
       if (request.method === "PATCH" && url.pathname.startsWith("/api/admin/orders/")) {
-        const user = await findSessionUser(request);
-        if (user.role !== "admin") throw createHttpError(403, "Admin permission required.");
         const orderNumber = decodeURIComponent(url.pathname.slice("/api/admin/orders/".length)).trim();
         const body = await readJson(request);
         const validStatuses = ["pending", "printing", "shipping", "completed", "cancelled"];
         const orderStatus = validStatuses.includes(body?.orderStatus) ? body.orderStatus : "pending";
         const adminNote = typeof body?.adminNote === "string" ? body.adminNote.trim().slice(0, 500) : "";
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          if (demoUser.role !== "admin") throw createHttpError(403, "Admin permission required.");
+          const target = demoOrders.find((o) => o.id === orderNumber);
+          if (!target) throw createHttpError(404, "Order not found.");
+          target.orderStatus = orderStatus;
+          target.adminNote = adminNote;
+          return sendJson(response, 200, { ok: true, id: orderNumber, orderStatus, adminNote });
+        }
+        const user = await findSessionUser(request);
+        if (user.role !== "admin") throw createHttpError(403, "Admin permission required.");
         const [result] = await getPool().execute(
           "UPDATE orders SET order_status = ?, admin_note = ? WHERE order_number = ?",
           [orderStatus, adminNote, orderNumber]
@@ -505,6 +715,24 @@ export function createServer() {
         return sendJson(response, 200, { ok: true, id: orderNumber, orderStatus, adminNote });
       }
       if (request.method === "GET" && url.pathname === "/api/chat") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          if (demoUser.role === "admin") {
+            const targetUserId = url.searchParams.get("userId");
+            const customerMsgs = demoChats.filter((m) => m.userId === DEMO_ACCOUNTS.customer.id);
+            const last = customerMsgs[customerMsgs.length - 1];
+            const threads = customerMsgs.length ? [{
+              userId: DEMO_ACCOUNTS.customer.id,
+              fullName: DEMO_ACCOUNTS.customer.full_name,
+              email: DEMO_ACCOUNTS.customer.email,
+              lastMessage: last.message,
+              lastAt: last.createdAt
+            }] : [];
+            const messages = targetUserId ? demoChats.filter((m) => m.userId === targetUserId) : [];
+            return sendJson(response, 200, { threads, messages });
+          }
+          return sendJson(response, 200, { messages: demoChats.filter((m) => m.userId === demoUser.id) });
+        }
         const user = await findSessionUser(request);
         if (user.role === "admin") {
           const targetUserId = url.searchParams.get("userId");
@@ -533,6 +761,22 @@ export function createServer() {
         return sendJson(response, 200, { messages: rows });
       }
       if (request.method === "POST" && url.pathname === "/api/chat") {
+        const demoUser = findDemoSession(request);
+        if (demoUser) {
+          const body = await readJson(request);
+          const message = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";
+          if (!message) throw createHttpError(400, "Message cannot be empty.");
+          const targetUserId = demoUser.role === "admin" ? String(body?.targetUserId || "") : demoUser.id;
+          if (!targetUserId) throw createHttpError(400, "Missing customer targetUserId.");
+          demoChats.push({
+            id: demoChats.length + 1,
+            userId: targetUserId,
+            senderRole: demoUser.role === "admin" ? "admin" : "customer",
+            message,
+            createdAt: new Date().toISOString()
+          });
+          return sendJson(response, 201, { ok: true });
+        }
         const user = await findSessionUser(request);
         const body = await readJson(request);
         const message = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";

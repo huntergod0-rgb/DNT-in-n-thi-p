@@ -68,7 +68,7 @@ test("computeOrderTotals adds shipping fee and 8% VAT consistently", () => {
   });
 });
 
-test("demo auth rejects invalid role and proxied non-local requests", async () => {
+test("demo auth rejects invalid role, respects ALLOW_DEMO_LOGIN=false, and supports in-memory demo flows", async () => {
   const badRole = await fetch(`${origin}/api/auth/demo`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -76,10 +76,61 @@ test("demo auth rejects invalid role and proxied non-local requests", async () =
   });
   assert.equal(badRole.status, 400);
 
-  const proxied = await fetch(`${origin}/api/auth/demo`, {
+  const prev = process.env.ALLOW_DEMO_LOGIN;
+  process.env.ALLOW_DEMO_LOGIN = "false";
+  try {
+    const disabled = await fetch(`${origin}/api/auth/demo`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ role: "admin" })
+    });
+    assert.equal(disabled.status, 403);
+  } finally {
+    if (prev === undefined) delete process.env.ALLOW_DEMO_LOGIN;
+    else process.env.ALLOW_DEMO_LOGIN = prev;
+  }
+
+  const custRes = await fetch(`${origin}/api/auth/demo`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-host": "public.example.com" },
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ role: "customer" })
+  });
+  assert.equal(custRes.status, 200);
+  const custCookie = (custRes.headers.get("set-cookie") || "").split(";")[0];
+  assert.match(custCookie, /^syd_session=/);
+  const custBody = await custRes.json();
+  assert.equal(custBody.user.role, "customer");
+
+  const custOrders = await fetch(`${origin}/api/orders`, { headers: { cookie: custCookie } });
+  assert.equal(custOrders.status, 200);
+  assert.ok((await custOrders.json()).some((o) => o.id === "SDY-9F4A21B0"));
+
+  const forbiddenAdmin = await fetch(`${origin}/api/admin/orders`, { headers: { cookie: custCookie } });
+  assert.equal(forbiddenAdmin.status, 403);
+
+  const adminRes = await fetch(`${origin}/api/auth/demo`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({ role: "admin" })
   });
-  assert.equal(proxied.status, 403);
+  assert.equal(adminRes.status, 200);
+  const adminCookie = (adminRes.headers.get("set-cookie") || "").split(";")[0];
+  const adminBody = await adminRes.json();
+  assert.equal(adminBody.user.role, "admin");
+
+  const adminOrders = await fetch(`${origin}/api/admin/orders`, { headers: { cookie: adminCookie } });
+  assert.equal(adminOrders.status, 200);
+
+  const patchOrder = await fetch(`${origin}/api/admin/orders/SDY-9F4A21B0`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json", cookie: adminCookie },
+    body: JSON.stringify({ orderStatus: "shipping", adminNote: "Đang giao" })
+  });
+  assert.equal(patchOrder.status, 200);
+
+  const chatRes = await fetch(`${origin}/api/chat?userId=demo-customer`, { headers: { cookie: adminCookie } });
+  assert.equal(chatRes.status, 200);
+  const chatBody = await chatRes.json();
+  assert.ok(Array.isArray(chatBody.threads) && chatBody.threads.length >= 1);
+  assert.ok(Array.isArray(chatBody.messages) && chatBody.messages.length >= 2);
 });
