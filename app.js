@@ -248,24 +248,41 @@ function figmaBanner(subtitle, showStartBtn = false) {
   `;
 }
 
-function homePage() {
-  const loggedInCards = currentUser ? `
-    <div class="hero-collections-row" aria-label="Bộ sưu tập nổi bật">
-      <a class="hero-col-card" href="#collections" data-occasion="wedding">
-        <div class="hero-col-head">Wedding<br />Collection</div>
-        <img src="assets/figma/col-wedding.png" alt="Wedding Collection" />
-      </a>
-      <a class="hero-col-card" href="#collections" data-occasion="birthday">
-        <div class="hero-col-head">Birthday<br />Collection</div>
-        <img src="assets/figma/col-birthday.png" alt="Birthday Collection" />
-      </a>
-      <a class="hero-col-card" href="#collections" data-occasion="opening">
-        <div class="hero-col-head">Event<br />Collection</div>
-        <img src="assets/figma/col-event.png" alt="Event Collection" />
-      </a>
-    </div>
-  ` : "";
+let homeArrivalSlide = 0;
 
+function homeArrivalsMarkup(slideIndex = 0) {
+  const slides = [
+    [
+      { src: "assets/figma/tpl-1.png", title: "Thiệp hoa mẫu đơn – Peony", style: "tall" },
+      { src: "assets/figma/tpl-2.png", title: "Thiệp cưới tối giản – Lumi", style: "wide-top" },
+      { src: "assets/figma/col-event.png", title: "Thiệp khai trương – Bloom", style: "sub-left" },
+      { src: "assets/figma/col-birthday.png", title: "Thiệp sinh nhật – Confetti", style: "sub-mid" },
+      { src: "assets/figma/tpl-3.png", title: "Thiệp vintage – Rosé", style: "tall-right" }
+    ],
+    [
+      { src: "assets/figma/col-wedding.png", title: "Thiệp cưới thanh lịch – Élan", style: "tall" },
+      { src: "assets/figma/tpl-3.png", title: "Thiệp vintage – Rosé", style: "wide-top" },
+      { src: "assets/figma/tpl-1.png", title: "Thiệp hoa mẫu đơn – Peony", style: "sub-left" },
+      { src: "assets/figma/hero-card.png", title: "Thiệp cưới cổ điển DNT", style: "sub-mid" },
+      { src: "assets/figma/col-birthday.png", title: "Thiệp sinh nhật – Confetti", style: "tall-right" }
+    ],
+    [
+      { src: "assets/figma/col-birthday.png", title: "Thiệp sinh nhật – Confetti", style: "tall" },
+      { src: "assets/figma/col-wedding.png", title: "Thiệp cưới thanh lịch – Élan", style: "wide-top" },
+      { src: "assets/figma/tpl-2.png", title: "Thiệp cưới tối giản – Lumi", style: "sub-left" },
+      { src: "assets/figma/col-event.png", title: "Thiệp khai trương – Bloom", style: "sub-mid" },
+      { src: "assets/figma/tpl-1.png", title: "Thiệp hoa mẫu đơn – Peony", style: "tall-right" }
+    ]
+  ];
+  const current = slides[((slideIndex % slides.length) + slides.length) % slides.length];
+  return current.map((item) => `
+    <a class="home-collage-card home-collage-${item.style}" href="#collections" title="${escapeHtml(item.title)}">
+      <img src="${item.src}" alt="${escapeHtml(item.title)}" />
+    </a>
+  `).join("");
+}
+
+function homePage() {
   return `
     <section class="hero-figma">
       <div class="hero-figma-strip" aria-hidden="true">
@@ -282,12 +299,99 @@ function homePage() {
           <img src="assets/figma/hero-card.png" alt="Mẫu thiệp cưới DNT" />
         </div>
       </div>
-      ${loggedInCards}
-      <div class="hero-social-bar" aria-label="Mạng xã hội DNT">
-        <a class="hero-social-dot" href="#collections" title="Mẫu thiệp">✿</a>
-        <a class="hero-social-dot" href="#designer" title="Thiết kế">✎</a>
-        <a class="hero-social-dot" href="#chatbox" title="Hỗ trợ">💬</a>
-      </div>
+
+      <!-- New Arrivals + Create. Customize. Celebrate. -->
+      <section class="home-arrivals-section">
+        <img class="home-deco-flower home-deco-tr" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+        <div class="home-arrivals-top">
+          <span class="home-arrivals-tag">New Arrivals</span>
+          <div class="home-venn-badge" aria-label="Create. Customize. Celebrate.">
+            <span class="venn-circle venn-left"></span>
+            <span class="venn-circle venn-right"></span>
+            <h2>Create. Customize. Celebrate.</h2>
+          </div>
+        </div>
+
+        <div class="home-carousel-row">
+          <button type="button" class="home-carousel-arrow" data-home-slide="-1" aria-label="Mẫu trước">◁</button>
+          <div class="home-collage-grid" id="homeCollageGrid">
+            ${homeArrivalsMarkup(homeArrivalSlide)}
+          </div>
+          <button type="button" class="home-carousel-arrow" data-home-slide="1" aria-label="Mẫu tiếp theo">▷</button>
+        </div>
+
+        <div class="home-arrivals-foot">
+          <a class="home-see-details" href="#collections">See details</a>
+          <div class="home-carousel-dots" role="tablist" aria-label="Chuyển slide mẫu mới">
+            ${[0, 1, 2].map((idx) => `<button type="button" class="home-dot ${homeArrivalSlide % 3 === idx ? "active" : ""}" data-home-dot="${idx}" aria-label="Slide ${idx + 1}"></button>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      <!-- Our Collections (4 circles) -->
+      <section class="home-collections-section">
+        <img class="home-deco-flower home-deco-bl" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+        <div class="home-section-head">
+          <h2>Our Collections</h2>
+        </div>
+        <div class="home-circles-grid">
+          <a class="home-circle-card" href="#collections" data-occasion="wedding">
+            <div class="home-circle-img"><img src="assets/figma/col-wedding.png" alt="Wedding Collection" /></div>
+            <span>Wedding</span>
+          </a>
+          <a class="home-circle-card" href="#collections" data-occasion="birthday">
+            <div class="home-circle-img"><img src="assets/figma/col-birthday.png" alt="Birthday Collection" /></div>
+            <span>Birthday</span>
+          </a>
+          <a class="home-circle-card" href="#collections" data-occasion="opening">
+            <div class="home-circle-img"><img src="assets/figma/col-event.png" alt="Event Collection" /></div>
+            <span>Event</span>
+          </a>
+          <a class="home-circle-card" href="#collections" data-occasion="baby">
+            <div class="home-circle-img"><img src="assets/figma/tpl-3.png" alt="Anniversary Collection" /></div>
+            <span>Anniversary</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Về Chúng Tôi & Founder -->
+      <section class="home-about-section">
+        <img class="home-deco-flower home-deco-ab-tl" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+        <img class="home-deco-flower home-deco-ab-tr" src="assets/figma/flower-top.png" alt="" aria-hidden="true" />
+        <div class="home-about-inner">
+          <div class="home-about-title-wrap">
+            <span class="home-about-diamond" aria-hidden="true"></span>
+            <h2>Về Chúng Tôi</h2>
+          </div>
+          <p class="home-about-lead">Nơi những cảm xúc được gửi trao qua từng tấm thiệp</p>
+          <div class="home-about-copy">
+            <p>Chúng tôi là thương hiệu chuyên cung cấp các sản phẩm thiệp thiết kế trực tuyến, mang đến giải pháp sáng tạo và cá nhân hóa tấm thiệp dành cho mọi dịp đặc biệt trong cuộc sống.</p>
+            <p>Với mong muốn biến những tấm thiệp thông thường thành món quà mang dấu ấn riêng, chúng tôi xây dựng một không gian sáng tạo nơi khách hàng có thể tự do lựa chọn những mẫu thiết kế có sẵn hoặc tự tạo nên chiếc thiệp theo ý tưởng của mình.</p>
+            <p>Từ thiệp sinh nhật, thiệp cưới, thiệp cảm ơn đến những lời chúc yêu thương, mỗi thiết kế đều được chăm chút về màu sắc, hình ảnh và từng chi tiết nhỏ nhằm mang lại trải nghiệm thẩm mỹ và cảm xúc trọn vẹn.</p>
+          </div>
+
+          <div class="home-founder-row" aria-label="Đội ngũ sáng lập DNT">
+            <div class="home-founder-label" aria-hidden="true">FOUNDER</div>
+            <div class="home-founder-cards">
+              <article class="home-founder-card">
+                <img src="assets/figma/col-wedding.png" alt="Hà Thị Trang Đài" />
+                <div class="home-founder-overlay"></div>
+                <span>Trang Đài</span>
+              </article>
+              <article class="home-founder-card">
+                <img src="assets/figma/hero-card.png" alt="Trần Thị Kiều Nga" />
+                <div class="home-founder-overlay"></div>
+                <span>Kiều Nga</span>
+              </article>
+              <article class="home-founder-card">
+                <img src="assets/figma/col-event.png" alt="Lại Quốc Tấn" />
+                <div class="home-founder-overlay"></div>
+                <span>Quốc Tấn</span>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
   `;
 }
@@ -535,7 +639,7 @@ function designerPage() {
         <div class="designer-figma-right-rail">
           <div style="display:grid;gap:6px;justify-items:end;">
             <button class="designer-figma-link-btn" type="button" id="previewDesign">Preview</button>
-            <button class="designer-figma-link-btn" type="button" id="downloadDesign" style="font-size:19px;">Tải SVG</button>
+            <button class="designer-figma-link-btn" type="button" id="downloadDesign" style="font-family:'Playfair Display',serif;font-size:16px;font-weight:600;">Tải SVG</button>
           </div>
           <div style="display:grid;gap:8px;justify-items:end;">
             <button class="designer-figma-link-btn" type="button" id="saveDesign">Save</button>
@@ -1281,8 +1385,27 @@ function bindChatbox() {
   });
 }
 
+function bindHomeShowcase() {
+  const grid = document.querySelector("#homeCollageGrid");
+  if (!grid) return;
+  const updateSlide = (nextIdx) => {
+    homeArrivalSlide = ((nextIdx % 3) + 3) % 3;
+    grid.innerHTML = homeArrivalsMarkup(homeArrivalSlide);
+    document.querySelectorAll("[data-home-dot]").forEach((dot) => {
+      dot.classList.toggle("active", Number(dot.dataset.homeDot) === homeArrivalSlide);
+    });
+  };
+  document.querySelectorAll("[data-home-slide]").forEach((btn) => {
+    btn.addEventListener("click", () => updateSlide(homeArrivalSlide + Number(btn.dataset.homeSlide || 1)));
+  });
+  document.querySelectorAll("[data-home-dot]").forEach((dot) => {
+    dot.addEventListener("click", () => updateSlide(Number(dot.dataset.homeDot || 0)));
+  });
+}
+
 function bindPageEvents() {
   bindProductCards();
+  bindHomeShowcase();
   bindChatbox();
   bindCatalog();
   bindDesigner();
