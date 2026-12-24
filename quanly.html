@@ -95,6 +95,15 @@
         border-top: 1px solid #f1dcd5;
       }
 
+      .admin-orders-pane {
+        display: grid;
+        gap: 14px;
+      }
+
+      .admin-orders-pane[hidden] {
+        display: none;
+      }
+
       .admin-order-controls select,
       .admin-order-controls input {
         height: 40px;
@@ -277,7 +286,7 @@
         <button type="button" class="admin-tab-btn" data-admin-tab="chat">💬 Chatbox với khách hàng</button>
       </div>
 
-      <section id="adminOrdersPane" style="display:grid;gap:14px;"></section>
+      <section id="adminOrdersPane" class="admin-orders-pane"></section>
 
       <section id="adminChatPane" hidden>
         <div class="admin-chat-grid">
@@ -295,6 +304,7 @@
       </section>
     </main>
 
+    <script src="assets/demo-local.js"></script>
     <script>
       (function () {
         const statusEl = document.getElementById("adminStatus");

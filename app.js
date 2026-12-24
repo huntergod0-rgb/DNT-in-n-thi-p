@@ -737,6 +737,13 @@ function authPopupPage(mode) {
     <div class="auth-social-buttons">
       <button type="button" class="auth-social-button" data-social-provider="google"><span class="google-mark" aria-hidden="true">G</span><span>Đăng nhập thông qua Google</span></button>
     </div>
+    <div class="demo-login-box" aria-label="Đăng nhập nhanh Demo trên máy tính">
+      <div class="demo-login-label">VÀO NHANH TÀI KHOẢN DEMO (MÁY TÍNH)</div>
+      <div class="demo-login-actions">
+        <button type="button" class="demo-login-btn" data-demo-role="customer">👤 Demo Khách hàng</button>
+        <button type="button" class="demo-login-btn" data-demo-role="admin">🛡 Demo Quản lý</button>
+      </div>
+    </div>
     <p class="auth-social-note" id="authSocialNote" aria-live="polite"></p>
   </section>`;
 }
@@ -748,6 +755,7 @@ function showAuthDialog(mode = "login", returnTo = "") {
   document.querySelector("#authDialogContent").innerHTML = authPopupPage(mode);
   bindAuthForm(document.querySelector("#authDialogContent #authForm"));
   bindSocialAuth(document.querySelector("#authDialogContent"));
+  bindDemoAuth(document.querySelector("#authDialogContent"));
   document.querySelectorAll("#authDialogContent [data-auth-mode]").forEach((button) => {
     button.addEventListener("click", () => showAuthDialog(button.dataset.authMode));
   });
@@ -791,6 +799,38 @@ function bindSocialAuth(root = document) {
       const note = root.querySelector("#authSocialNote");
       if (note) note.textContent = `Đăng nhập ${button.dataset.socialProvider === "google" ? "Google" : "Facebook"} chưa được kết nối. Cần tạo OAuth app và cấu hình callback trên máy chủ.`;
       else showToast("Đăng nhập OAuth chưa được cấu hình.");
+    });
+  });
+}
+
+function bindDemoAuth(root = document) {
+  root.querySelectorAll("[data-demo-role]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const note = root.querySelector("#authSocialNote");
+      const role = button.dataset.demoRole;
+      button.disabled = true;
+      try {
+        const result = await apiRequest("/api/auth/demo", {
+          method: "POST",
+          body: JSON.stringify({ role })
+        });
+        saveAuthSession(result.user);
+        ordersLoaded = false;
+        ordersLoadError = false;
+        closeAuthDialog();
+        if (result.user?.role === "admin") {
+          window.location.href = "quanly.html";
+          return;
+        }
+        const returnTo = sessionStorage.getItem("eclatReturnTo") || "home";
+        returnAfterAuthentication(returnTo);
+        showToast("Đã vào tài khoản Demo Khách hàng.");
+      } catch (error) {
+        const msg = error.message || "Không thể đăng nhập tài khoản Demo.";
+        if (note) note.textContent = msg;
+        showToast(msg);
+        button.disabled = false;
+      }
     });
   });
 }
@@ -1410,6 +1450,7 @@ function bindPageEvents() {
   bindCatalog();
   bindDesigner();
   bindAuthForm(document.querySelector("#authForm"));
+  bindDemoAuth(document);
   document.querySelector("#logoutButton")?.addEventListener("click", async () => {
     try {
       await apiRequest("/api/auth/logout", { method: "POST", body: "{}" });
@@ -1659,7 +1700,7 @@ document.querySelectorAll("[data-chat-suggestion]").forEach((button) => button.a
 window.addEventListener("hashchange", () => loadingRoute(render));
 
 async function initializeApp() {
-  if (location.protocol !== "file:") {
+  if (location.protocol !== "file:" || window.DntLocalDemo?.isFileMode()) {
     try {
       const result = await apiRequest("/api/auth/session");
       saveAuthSession(result.user);

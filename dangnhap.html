@@ -205,6 +205,55 @@
         border-color: #720002;
       }
 
+      .demo-login-box {
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto 16px;
+        padding: 12px;
+        border: 1px dashed rgba(114, 0, 2, 0.35);
+        border-radius: 6px;
+        background: rgba(255, 253, 251, 0.78);
+        display: grid;
+        gap: 9px;
+      }
+
+      .demo-login-label {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #720002;
+      }
+
+      .demo-login-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .demo-login-btn {
+        height: 40px;
+        border: 1px solid #720002;
+        border-radius: 4px;
+        background: #fffdfb;
+        color: #720002;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .demo-login-btn:hover {
+        background: #720002;
+        color: #fff;
+      }
+
+      @media (max-width: 768px) {
+        .demo-login-box {
+          display: none;
+        }
+      }
+
       .figma-auth-status {
         margin-top: 16px;
         padding: 12px 14px;
@@ -291,6 +340,14 @@
             Đăng nhập thông qua Google
           </button>
 
+          <div class="demo-login-box" aria-label="Đăng nhập nhanh Demo trên máy tính">
+            <div class="demo-login-label">VÀO NHANH TÀI KHOẢN DEMO (MÁY TÍNH)</div>
+            <div class="demo-login-actions">
+              <button type="button" class="demo-login-btn" data-demo-role="customer">👤 Demo Khách hàng</button>
+              <button type="button" class="demo-login-btn" data-demo-role="admin">🛡 Demo Quản lý</button>
+            </div>
+          </div>
+
           <div class="figma-auth-link-center">
             <button type="button" class="figma-auth-link-btn" id="goRegisterBtn">CHƯA CÓ TÀI KHOẢN? ĐĂNG KÝ</button>
           </div>
@@ -349,6 +406,7 @@
       </section>
     </main>
 
+    <script src="assets/demo-local.js"></script>
     <script>
       (function () {
         const heading = document.getElementById("authHeading");
@@ -469,6 +527,37 @@
             "Đăng nhập thông qua Google hiện là nút chờ (placeholder). Cần cấu hình Google OAuth credentials và callback ở backend để sử dụng.",
             "info"
           );
+        });
+
+        document.querySelectorAll("[data-demo-role]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            clearStatus();
+            const role = btn.dataset.demoRole;
+            btn.disabled = true;
+            try {
+              const res = await fetch("/api/auth/demo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ role })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                showStatus(data.error || "Không thể đăng nhập tài khoản Demo.", "error");
+                btn.disabled = false;
+                return;
+              }
+              showStatus(
+                role === "admin" ? "Đã vào tài khoản Demo Quản lý! Đang chuyển trang..." : "Đã vào tài khoản Demo Khách hàng! Đang chuyển trang...",
+                "success"
+              );
+              setTimeout(() => {
+                window.location.href = data.user?.role === "admin" ? "quanly.html" : "index.html";
+              }, 450);
+            } catch (_) {
+              showStatus("Không thể kết nối máy chủ Node.js trên máy tính.", "error");
+              btn.disabled = false;
+            }
+          });
         });
       })();
     </script>

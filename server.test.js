@@ -67,3 +67,19 @@ test("computeOrderTotals adds shipping fee and 8% VAT consistently", () => {
     total: 375600
   });
 });
+
+test("demo auth rejects invalid role and proxied non-local requests", async () => {
+  const badRole = await fetch(`${origin}/api/auth/demo`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ role: "superadmin" })
+  });
+  assert.equal(badRole.status, 400);
+
+  const proxied = await fetch(`${origin}/api/auth/demo`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-host": "public.example.com" },
+    body: JSON.stringify({ role: "admin" })
+  });
+  assert.equal(proxied.status, 403);
+});

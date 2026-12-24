@@ -134,6 +134,16 @@ async function ensureSchema() {
           [randomUUID(), adminEmail, hash, "Quản lý DNT", "0900000000", "Xưởng thiết kế & in ấn DNT"]
         );
       }
+      const demoEmail = (process.env.DEMO_CUSTOMER_EMAIL || "khachdemo@dnt.vn").trim().toLowerCase();
+      const demoPass = process.env.DEMO_CUSTOMER_PASSWORD || "KhachDemo@2026";
+      const [existingDemo] = await db.execute("SELECT id FROM users WHERE email = ? LIMIT 1", [demoEmail]);
+      if (!existingDemo.length) {
+        const demoHash = await bcrypt.hash(demoPass, 12);
+        await db.execute(
+          "INSERT INTO users (id, email, password_hash, full_name, phone, address, role) VALUES (?, ?, ?, ?, ?, ?, 'customer')",
+          [randomUUID(), demoEmail, demoHash, "Nguyễn Minh Anh (Demo)", "0903456789", "123 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM"]
+        );
+      }
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -187,6 +197,16 @@ async function findSessionUser(request, required = true) {
     return null;
   }
   return { ...rows[0], id: String(rows[0].id), address: rows[0].address || "", role: rows[0].role || "customer" };
+}
+
+function isLocalDemoAllowed(request) {
+  if (process.env.ALLOW_DEMO_LOGIN === "true") return true;
+  if (request.headers["x-forwarded-for"] || request.headers["x-forwarded-host"]) return false;
+  const host = String(request.headers.host || "").split(":")[0].toLowerCase();
+  const addr = String(request.socket.remoteAddress || "");
+  const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+  const loopbackIps = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+  return loopbackHosts.has(host) && loopbackIps.has(addr);
 }
 
 function checkRequestOrigin(request) {
@@ -419,6 +439,37 @@ export function createServer() {
         const token = parseCookies(request.headers.cookie)[SESSION_COOKIE];
         if (token) await getPool().execute("DELETE FROM sessions WHERE token_hash = ?", [sessionTokenHash(token)]);
         return sendJson(response, 200, { ok: true }, { "set-cookie": sessionCookie("", 0) });
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/demo") {
+        if (!isLocalDemoAllowed(request)) {
+          throw createHttpError(403, "Demo quick login is only available on localhost.");
+        }
+        const body = await readJson(request);
+        const role = body?.role;
+        if (role !== "customer" && role !== "admin") {
+          throw createHttpError(400, "Demo role must be 'customer' or 'admin'.");
+        }
+        await ensureSchema();
+        const targetEmail = role === "admin"
+          ? (process.env.ADMIN_EMAIL || "admin@dnt.vn").trim().toLowerCase()
+          : (process.env.DEMO_CUSTOMER_EMAIL || "khachdemo@dnt.vn").trim().toLowerCase();
+        const [users] = await getPool().execute(
+          "SELECT id, email, full_name, phone, address, role FROM users WHERE email = ? AND active = TRUE LIMIT 1",
+          [targetEmail]
+        );
+        if (!users.length) throw createHttpError(404, "Demo account not found.");
+        const user = users[0];
+        await createSession(getPool(), user.id, request, response);
+        return sendJson(response, 200, {
+          user: {
+            id: String(user.id),
+            email: user.email,
+            full_name: user.full_name,
+            phone: user.phone,
+            address: user.address || "",
+            role: user.role || role
+          }
+        });
       }
       if (request.method === "POST" && url.pathname === "/api/auth/recovery") {
         await readJson(request);
